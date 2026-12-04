@@ -46,6 +46,12 @@ class UpdateProgressDialog extends ConsumerWidget {
     final tokens = Theme.of(context).gacha;
     final android = ref.watch(isAndroidProvider);
     final maskUid = ref.watch(settingsProvider.select((s) => s.maskUidInUi));
+    final body = _Body(
+      progress: progress,
+      l: l,
+      android: android,
+      maskUid: maskUid,
+    );
 
     return _CloseIfIdleOnOpen(
       close: closeSelf,
@@ -53,8 +59,9 @@ class UpdateProgressDialog extends ConsumerWidget {
         canPop: false,
         child: AppDialog(
           // size 預設 sm，符合短訊息 + LinearProgressIndicator 語意。
-          // 手機橫向高度只剩約 390，等待畫面放不下，要能捲動。
-          scrollable: true,
+          // 手機橫向高度只剩約 390，等待畫面放不下，要能捲動；Android 改由下方自帶捲軸的
+          // 捲動區處理。
+          scrollable: !android,
           // 進行中的更新只能用下方按鈕取消（會一併收掉擷取流程），不給 ✕ 直接關窗。
           showCloseButton: false,
           title: _Title(
@@ -63,12 +70,13 @@ class UpdateProgressDialog extends ConsumerWidget {
             tokens: tokens,
             android: android,
           ),
-          content: _Body(
-            progress: progress,
-            l: l,
-            android: android,
-            maskUid: maskUid,
-          ),
+          content: android
+              // 長語系加上三星提示時手動輸入會被擠到下面；捲軸常駐才看得出還能往下捲。
+              ? Scrollbar(
+                  thumbVisibility: true,
+                  child: SingleChildScrollView(primary: true, child: body),
+                )
+              : body,
           actions: _actions(context, progress, notifier, l),
         ),
       ),

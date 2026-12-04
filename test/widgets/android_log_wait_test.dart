@@ -495,6 +495,41 @@ void main() {
     );
   }
 
+  for (final locale in [const Locale('en'), const Locale('de')]) {
+    testWidgets(
+      'samsung networkNotAllowed in ${locale.languageCode} shows a scrollbar in landscape',
+      (tester) async {
+        tester.view.physicalSize = const Size(873, 393);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final l = await pump(
+          tester,
+          const WaitingForCapture(
+            logAccessUnavailable: LogAccessUnavailable.networkNotAllowed,
+          ),
+          locale: locale,
+          vendor: WirelessBlockerVendor.samsung,
+        );
+        expect(tester.takeException(), isNull);
+        // 長語系加上三星提示時，橫向放不下手動輸入；捲軸要常駐，看得出還能往下捲。
+        expect(
+          tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility,
+          isTrue,
+        );
+        await tester.dragUntilVisible(
+          find.text(l.progressManualInputLink),
+          find.byType(SingleChildScrollView),
+          const Offset(0, -100),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          find.text(l.progressManualInputLink).hitTestable(),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
   for (final reason in [
     LogAccessUnavailable.noWifi,
     LogAccessUnavailable.notPaired,
