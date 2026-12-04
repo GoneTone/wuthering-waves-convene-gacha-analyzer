@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -19,14 +20,37 @@ import 'package:wuthering_waves_convene_gacha_analyzer/services/cloud_sync/cloud
 import 'package:wuthering_waves_convene_gacha_analyzer/services/cloud_sync/google_auth_service.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/cloud_sync/google_authorization_gateway.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/gacha_storage.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/services/play_review.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/cloud_sync.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/review_prompt.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/settings.dart';
 
 import '../helpers/cloud_sync_fakes.dart';
 import '../helpers/no_game_dir.dart';
 import '../helpers/wait_until.dart';
+
+/// 記錄雲端同步計次呼叫的 [ReviewPrompt] 替身。
+class _Prompt extends ReviewPrompt {
+  /// 建立替身。
+  _Prompt() : super(gateway: InAppReviewGateway(), isAndroid: false);
+
+  /// 每次呼叫帶的 blockedReason。
+  final pulls = <String?>[];
+
+  @override
+  Future<void> onCloudSyncPulledRecords({
+    required String? blockedReason,
+  }) async => pulls.add(blockedReason);
+}
+
+/// 一開始就是「有新版本」的版本檢查替身。
+class _ReleaseAvailable extends AppReleaseNotifier {
+  @override
+  ReleaseCheckState build() => const ReleaseAvailable([]);
+}
 
 /// signIn 卡在 completer 不返回，供測試模擬「cancelLink 後瀏覽器仍完成授權」的情境。
 class _DelayedSignInAuthService extends FakeAuthService {
@@ -200,6 +224,7 @@ void main() {
   late FakeAuthService authService;
   late FakeRemote remote;
   late int httpFactoryCalls;
+  late _Prompt prompt;
 
   setUp(() async {
     tempDir = await Directory.systemTemp.createTemp('cloud_sync_test_');
@@ -208,6 +233,7 @@ void main() {
     authService = FakeAuthService(tokenStore);
     remote = FakeRemote();
     httpFactoryCalls = 0;
+    prompt = _Prompt();
     debugCloudSyncConfiguredOverride = true;
   });
 
@@ -216,9 +242,11 @@ void main() {
     debugCloudSyncConfiguredOverride = null;
   });
 
-  ProviderContainer makeContainer() {
+  ProviderContainer makeContainer({List<Override> extra = const []}) {
     final container = ProviderContainer(
       overrides: [
+        ...extra,
+        reviewPromptProvider.overrideWithValue(prompt),
         appVersionProvider.overrideWithValue('1.5.0'),
         noGameDirOverride,
         gachaStorageProvider.overrideWithValue(GachaStorage(tempDir)),
@@ -823,7 +851,33 @@ void main() {
     expect(container.read(cloudSyncProvider).phase, CloudSyncPhase.idle);
   });
 
-  test('同步無新增紀錄 → 不觸發補圖', () async {
+  test('同步合併出新紀錄 → 補圖結束後計入評分次數、可請求', () async {
+    remote.content = _cloudBundleJsonWithRecord('100000001');
+    final container = makeContainer();
+    await container.read(settingsProvider.notifier).waitForLoad();
+    await container.read(gachaRepositoryProvider.notifier).waitForBootstrap();
+
+    await container.read(cloudSyncProvider.notifier).link();
+    await waitUntil(() => prompt.pulls.isNotEmpty);
+
+    expect(prompt.pulls, [null]);
+  });
+
+  test('同步合併出新紀錄但有新版本通知 → 只計次、不請求', () async {
+    remote.content = _cloudBundleJsonWithRecord('100000001');
+    final container = makeContainer(
+      extra: [appReleaseProvider.overrideWith(_ReleaseAvailable.new)],
+    );
+    await container.read(settingsProvider.notifier).waitForLoad();
+    await container.read(gachaRepositoryProvider.notifier).waitForBootstrap();
+
+    await container.read(cloudSyncProvider.notifier).link();
+    await waitUntil(() => prompt.pulls.isNotEmpty);
+
+    expect(prompt.pulls, ['new version notice may be open']);
+  });
+
+  test('同步無新增紀錄 → 不觸發補圖、不計入評分次數', () async {
     remote.content = _cloudBundleJson('100000001');
     final container = makeContainer();
     await container.read(settingsProvider.notifier).waitForLoad();
@@ -833,6 +887,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 50));
 
     expect(httpFactoryCalls, 0);
+    expect(prompt.pulls, isEmpty);
   });
 
   test('同步中 refresh token 失效（invalid_grant）→ reauthRequired 而非網路錯誤', () async {
