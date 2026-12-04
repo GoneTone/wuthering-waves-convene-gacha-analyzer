@@ -1072,6 +1072,7 @@ class GachaRepository extends Notifier<GachaState> {
         updatedAt: updatedAt,
         itemImagesDownloaded: itemImagesDownloaded,
         wirelessDebuggingLeftOn: _wirelessLeftOn,
+        fromRecordUpdate: true,
       ),
     );
   }

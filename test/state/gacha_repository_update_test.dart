@@ -213,10 +213,21 @@ void main() {
     final progress = container.read(gachaRepositoryProvider).progress;
     expect(progress, isA<UpdateCompleted>());
     expect((progress as UpdateCompleted).totalNewRecords, 1);
+    expect(progress.fromRecordUpdate, isTrue);
     final state = container.read(gachaRepositoryProvider);
     expect(state.activeUid, '701000000');
     expect(state.byUid['701000000']!.banners['1'], hasLength(1));
     expect(state.byUid['701000000']!.languageCode, 'zh-Hant');
+  });
+
+  test('UpdateCompleted.fromRecordUpdate defaults to false', () {
+    final done = UpdateCompleted(
+      totalNewRecords: 0,
+      failedBanners: const [],
+      updatedAt: DateTime.utc(2026),
+      itemImagesDownloaded: 0,
+    );
+    expect(done.fromRecordUpdate, isFalse);
   });
 
   test(
