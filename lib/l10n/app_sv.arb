@@ -1346,7 +1346,7 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Tryck på knappen nedan för att öppna Trådlös felsökning\n2. Aktivera \"Trådlös felsökning\" och tryck på \"Parkoppla enheten med en kopplingskod\"\n3. Svep nedåt från skärmens överkant och ange, i den här appens avisering, den 6-siffriga kopplingskoden som visas på kopplingsskärmen i Trådlös felsökning",
+  "setupStepPairBody": "1. Tryck på knappen nedan för att öppna Trådlös felsökning\n2. Aktivera \"Trådlös felsökning\" och tryck på \"Parkoppla enheten med en parkopplingskod\"\n3. Svep nedåt från skärmens överkant och ange, i den här appens avisering, den 6-siffriga kopplingskoden som visas på kopplingsskärmen i Trådlös felsökning",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },

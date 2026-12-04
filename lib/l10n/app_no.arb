@@ -1346,7 +1346,7 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Trykk på knappen nedenfor for å åpne Trådløs feilsøking\n2. Slå på «Trådløs feilsøking» og trykk på «Koble til enheten med tilkoblingskode»\n3. Sveip ned fra toppen av skjermen, og skriv inn den 6-sifrede tilkoblingskoden som vises på tilkoblingsskjermen for Trådløs feilsøking, i varselet fra denne appen",
+  "setupStepPairBody": "1. Trykk på knappen nedenfor for å åpne Trådløs feilsøking\n2. Slå på «Trådløs feilsøking» og trykk på «Koble til enheten med en tilkoblingskode»\n3. Sveip ned fra toppen av skjermen, og skriv inn den 6-sifrede tilkoblingskoden som vises på tilkoblingsskjermen for Trådløs feilsøking, i varselet fra denne appen",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },

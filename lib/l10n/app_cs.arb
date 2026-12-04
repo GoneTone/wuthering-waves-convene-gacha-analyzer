@@ -1346,7 +1346,7 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Klepnutím na tlačítko níže otevřete Bezdrátové ladění\n2. Zapněte „Bezdrátové ladění“ a klepněte na „Spárovat zařízení pomocí párovacího kódu“\n3. Přejeďte prstem dolů od horního okraje obrazovky a do oznámení této aplikace zadejte 6místný párovací kód zobrazený na obrazovce párování v Bezdrátovém ladění",
+  "setupStepPairBody": "1. Klepnutím na tlačítko níže otevřete Bezdrátové ladění\n2. Zapněte „Bezdrátové ladění“ a klepněte na „Párovat zařízení pomocí párovacího kódu“\n3. Přejeďte prstem shora dolů a v oznámení této aplikace zadejte 6místný párovací kód zobrazený na obrazovce párování v Bezdrátovém ladění",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },

@@ -1202,7 +1202,7 @@
   "@logUnavailableNotPaired": {
     "description": "Reason shown when wireless debugging has not been paired yet"
   },
-  "logUnavailableNoWifi": "Бездротове налагодження працює лише через Wi‑Fi. Підключіться до Wi‑Fi і поверніться — застосунок продовжить автоматично. Також можна ввести URL вручну.",
+  "logUnavailableNoWifi": "Налагодження через Wi‑Fi працює лише в мережі Wi‑Fi. Підключіться до Wi‑Fi і поверніться — застосунок продовжить автоматично. Також можна ввести URL вручну.",
   "@logUnavailableNoWifi": {
     "description": "Reason shown when the device is not on Wi-Fi so wireless debugging cannot be used"
   },
@@ -1210,19 +1210,19 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
-  "logSamsungAutoBlockerHint": "На пристроях Samsung: якщо не вдається ввімкнути бездротове налагодження, відкрийте «Налаштування» → «Безпека й конфіденційність» → «Автоблокування» та вимкніть його.",
+  "logSamsungAutoBlockerHint": "На пристроях Samsung: якщо не вдається ввімкнути налагодження через Wi‑Fi, відкрийте «Налаштування» → «Безпека й конфіденційність» → «Автоблокування» та вимкніть його.",
   "@logSamsungAutoBlockerHint": {
     "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
   },
-  "logUnavailableAdbFailed": "Не вдалося підключитися до бездротового налагодження. Можливо, підключення застаріло — виконайте його знову.",
+  "logUnavailableAdbFailed": "Не вдалося підключитися до налагодження через Wi‑Fi. Можливо, підключення застаріло — виконайте його знову.",
   "@logUnavailableAdbFailed": {
     "description": "Reason shown when the app is paired but cannot connect to wireless debugging"
   },
-  "logUnavailableWirelessOff": "Пристрій не дозволяє цьому застосунку ввімкнути бездротове налагодження. Увімкніть його на сторінці «Бездротове налагодження» і поверніться — застосунок продовжить автоматично.",
+  "logUnavailableWirelessOff": "Пристрій не дозволяє цьому застосунку ввімкнути налагодження через Wi‑Fi. Увімкніть його на сторінці «Налагодження через Wi‑Fi» і поверніться — застосунок продовжить автоматично.",
   "@logUnavailableWirelessOff": {
     "description": "Reason shown when wireless debugging is off and the app is not allowed to turn it on"
   },
-  "logUnavailableNetworkNotAllowed": "Цю мережу Wi‑Fi ще не дозволено для бездротового налагодження. Натисніть «Дозволити» в системному запиті (позначте «Завжди дозволяти в цій мережі», щоб він більше не з’являвся), і застосунок продовжить автоматично. Якщо ви закрили запит, натисніть «Повторити».",
+  "logUnavailableNetworkNotAllowed": "Цю мережу Wi‑Fi ще не дозволено для налагодження через Wi‑Fi. Натисніть «Дозволити» в системному запиті (позначте «Завжди дозволяти в цій мережі», щоб він більше не з’являвся), і застосунок продовжить автоматично. Якщо ви закрили запит, натисніть «Повторити».",
   "@logUnavailableNetworkNotAllowed": {
     "description": "Reason shown when the current Wi-Fi network has not been allowed for wireless debugging yet and the system is showing its allow prompt"
   },
@@ -1238,7 +1238,7 @@
   "@actionOpenGame": {
     "description": "Button that opens Wuthering Waves from the waiting screen"
   },
-  "actionOpenWirelessDebugging": "Відкрити бездротове налагодження",
+  "actionOpenWirelessDebugging": "Відкрити налагодження через Wi‑Fi",
   "@actionOpenWirelessDebugging": {
     "description": "Button that opens the system Wireless debugging settings page"
   },
@@ -1246,11 +1246,11 @@
   "@actionRegrantStorage": {
     "description": "Button that asks for storage permission again"
   },
-  "progressLogConnectionLost": "З’єднання з бездротовим налагодженням втрачено, повторне підключення... Якщо воно не відновиться, перевірте Wi‑Fi або введіть URL вручну.",
+  "progressLogConnectionLost": "З’єднання з налагодженням через Wi‑Fi втрачено, повторне підключення... Якщо воно не відновиться, перевірте Wi‑Fi або введіть URL вручну.",
   "@progressLogConnectionLost": {
     "description": "Warning on the waiting screen when the wireless debugging connection dropped and the app is retrying"
   },
-  "progressWirelessLeftOnHint": "Бездротове налагодження досі ввімкнено. Його можна вимкнути в налаштуваннях системи.",
+  "progressWirelessLeftOnHint": "Налагодження через Wi‑Fi досі ввімкнено. Його можна вимкнути в налаштуваннях системи.",
   "@progressWirelessLeftOnHint": {
     "description": "Note on the completion screen when wireless debugging was left on because the app may not turn it off"
   },
@@ -1270,7 +1270,7 @@
   "@setupWhyTitle": {
     "description": "Disclosure page card title"
   },
-  "setupWhyBody": "Android не дозволяє застосункам напряму читати файли інших застосунків. Цей застосунок використовує вбудовану функцію «Бездротове налагодження», щоб прочитати лог-файл Wuthering Waves і отримати з нього URL історії скликань.",
+  "setupWhyBody": "Android не дозволяє застосункам напряму читати файли інших застосунків. Цей застосунок використовує вбудовану функцію «Налагодження через Wi‑Fi», щоб прочитати лог-файл Wuthering Waves і отримати з нього URL історії скликань.",
   "@setupWhyBody": {
     "description": "Disclosure page: why the app needs wireless debugging"
   },
@@ -1278,7 +1278,7 @@
   "@setupWhatTitle": {
     "description": "Disclosure page card title"
   },
-  "setupWhatBody": "• Читає лише лог-файл Wuthering Waves\n• Одразу після читання від’єднується, а бездротове налагодження вимикає, якщо його увімкнув цей застосунок\n• Надає собі дозвіл умикати й вимикати бездротове налагодження, щоб не потрібно було налаштовувати його знову\n• Це можна скасувати будь-коли в налаштуваннях",
+  "setupWhatBody": "• Читає лише лог-файл Wuthering Waves\n• Одразу після читання від’єднується, а налагодження через Wi‑Fi вимикає, якщо його увімкнув цей застосунок\n• Надає собі дозвіл умикати й вимикати налагодження через Wi‑Fi, щоб не потрібно було налаштовувати його знову\n• Це можна скасувати будь-коли в налаштуваннях",
   "@setupWhatBody": {
     "description": "Disclosure page bullet list. Keep the line breaks."
   },
@@ -1298,7 +1298,7 @@
   "@setupUseManual": {
     "description": "Disclosure page link to manual input instead"
   },
-  "setupPairTitle": "Підключення бездротового налагодження",
+  "setupPairTitle": "Підключення налагодження через Wi‑Fi",
   "@setupPairTitle": {
     "description": "App bar title of the pairing guide page"
   },
@@ -1346,19 +1346,19 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Натисніть кнопку нижче, щоб відкрити «Бездротове налагодження»\n2. Увімкніть «Бездротове налагодження» й натисніть «Підключити пристрій за допомогою коду»\n3. Проведіть униз від верхнього краю екрана й у сповіщенні цього застосунку введіть 6-значний код, показаний на екрані підключення в «Бездротовому налагодженні»",
+  "setupStepPairBody": "1. Натисніть кнопку нижче, щоб відкрити «Налагодження через Wi‑Fi»\n2. Увімкніть «Налагодження через Wi‑Fi» й натисніть «Підключати пристрій за допомогою коду підключення»\n3. Проведіть униз від верхнього краю екрана й у сповіщенні цього застосунку введіть 6-значний код, показаний на екрані підключення в «Налагодженні через Wi‑Fi»",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },
-  "setupSamsungAutoBlockerHint": "Пристрої Samsung: якщо перемикач «Бездротове налагодження» сірий і не реагує, відкрийте «Налаштування» → «Безпека й конфіденційність» → «Автоблокування» та вимкніть його.",
+  "setupSamsungAutoBlockerHint": "Пристрої Samsung: якщо перемикач «Налагодження через Wi‑Fi» сірий і не реагує, відкрийте «Налаштування» → «Безпека й конфіденційність» → «Автоблокування» та вимкніть його.",
   "@setupSamsungAutoBlockerHint": {
     "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },
-  "setupWaitingCode": "Очікування введення коду підключення в сповіщенні...\nВведіть його, поки екран підключення в «Бездротовому налагодженні» ще відкритий.",
+  "setupWaitingCode": "Очікування введення коду підключення в сповіщенні...\nВведіть його, поки екран підключення в «Налагодженні через Wi‑Fi» ще відкритий.",
   "@setupWaitingCode": {
     "description": "Pairing guide while waiting for the code. Keep the line break."
   },
-  "setupOpenWirelessAgain": "Знову відкрити бездротове налагодження",
+  "setupOpenWirelessAgain": "Знову відкрити налагодження через Wi‑Fi",
   "@setupOpenWirelessAgain": {
     "description": "Button to open Wireless debugging again while waiting"
   },
@@ -1370,7 +1370,7 @@
   "@setupGrantFailedTitle": {
     "description": "Card title when pairing worked but the permission grant failed"
   },
-  "setupGrantFailedBody": "На вашому пристрої є додаткове обмеження безпеки. Увімкніть ще один параметр, щоб застосунок міг автоматично вмикати й вимикати бездротове налагодження.",
+  "setupGrantFailedBody": "На вашому пристрої є додаткове обмеження безпеки. Увімкніть ще один параметр, щоб застосунок міг автоматично вмикати й вимикати налагодження через Wi‑Fi.",
   "@setupGrantFailedBody": {
     "description": "Explanation when the permission grant failed"
   },
@@ -1378,7 +1378,7 @@
   "@setupGrantHowTitle": {
     "description": "Card title for how to enable the extra option"
   },
-  "setupGrantHowBody": "1. Відкрийте «Параметри розробника»\n2. Знайдіть перемикач, пов’язаний із безпекою налагодження через USB або контролем дозволів, і ввімкніть його, наприклад:\n• Xiaomi: «Налагодження USB (налаштування безпеки)»\n• OPPO / realme: «Вимкнути моніторинг дозволів»\n3. Переконайтеся, що бездротове налагодження ввімкнено, потім поверніться й натисніть «Повторити»",
+  "setupGrantHowBody": "1. Відкрийте «Параметри розробника»\n2. Знайдіть перемикач, пов’язаний із безпекою налагодження через USB або контролем дозволів, і ввімкніть його, наприклад:\n• Xiaomi: «Налагодження USB (налаштування безпеки)»\n• OPPO / realme: «Вимкнути моніторинг дозволів»\n3. Переконайтеся, що налагодження через Wi‑Fi ввімкнено, потім поверніться й натисніть «Повторити»",
   "@setupGrantHowBody": {
     "description": "Generic steps to enable the vendor-specific security option, with examples. Keep the line breaks."
   },
@@ -1390,7 +1390,7 @@
   "@setupRetry": {
     "description": "Button to retry granting the permission"
   },
-  "setupSkipGrant": "Пропустити (вмикати бездротове налагодження вручну під час кожного оновлення)",
+  "setupSkipGrant": "Пропустити (вмикати налагодження через Wi‑Fi вручну під час кожного оновлення)",
   "@setupSkipGrant": {
     "description": "Link to skip the grant and use manual toggle mode"
   },
@@ -1402,7 +1402,7 @@
   "@setupDoneBody": {
     "description": "Body when setup finished"
   },
-  "setupDoneManualBody": "Після натискання «Оновити» увімкніть бездротове налагодження, коли з’явиться запит.",
+  "setupDoneManualBody": "Після натискання «Оновити» увімкніть налагодження через Wi‑Fi, коли з’явиться запит.",
   "@setupDoneManualBody": {
     "description": "Body when setup finished in manual toggle mode"
   },
@@ -1426,7 +1426,7 @@
   "@logAccessMethodLegacy": {
     "description": "Log access method name: direct file access on Android 10 or older"
   },
-  "logAccessMethodWireless": "Бездротове налагодження",
+  "logAccessMethodWireless": "Налагодження через Wi‑Fi",
   "@logAccessMethodWireless": {
     "description": "Log access method name: wireless debugging"
   },
@@ -1442,7 +1442,7 @@
   "@settingsPaired": {
     "description": "Pairing status: paired and the app can toggle wireless debugging"
   },
-  "settingsPairedManual": "Підключено (бездротове налагодження потрібно вмикати вручну)",
+  "settingsPairedManual": "Підключено (налагодження через Wi‑Fi потрібно вмикати вручну)",
   "@settingsPairedManual": {
     "description": "Pairing status: paired but the user has to turn wireless debugging on each time"
   },
@@ -1462,7 +1462,7 @@
   "@settingsUnpairConfirmTitle": {
     "description": "Confirm dialog title for removing the pairing"
   },
-  "settingsUnpairConfirmBody": "Ключ підключення цього застосунку буде видалено, а в застосунку буде відкликано дозвіл керувати бездротовим налагодженням. Щоб знову користуватися бездротовим налагодженням, потрібно буде підключитися заново.",
+  "settingsUnpairConfirmBody": "Ключ підключення цього застосунку буде видалено, а в застосунку буде відкликано дозвіл керувати налагодженням через Wi‑Fi. Щоб знову користуватися налагодженням через Wi‑Fi, потрібно буде підключитися заново.",
   "@settingsUnpairConfirmBody": {
     "description": "Confirm dialog body for removing the pairing"
   },
@@ -1470,7 +1470,7 @@
   "@settingsUnpairDone": {
     "description": "Title of the dialog after the pairing was removed"
   },
-  "settingsUnpairDoneBody": "Ключ підключення цього застосунку видалено, і в нього відкликано дозвіл вмикати й вимикати бездротове налагодження.",
+  "settingsUnpairDoneBody": "Ключ підключення цього застосунку видалено, і в нього відкликано дозвіл вмикати й вимикати налагодження через Wi‑Fi.",
   "@settingsUnpairDoneBody": {
     "description": "Body of the dialog after unpairing wireless debugging when the permission was revoked"
   },
@@ -1478,7 +1478,7 @@
   "@settingsUnpairUnreachableTitle": {
     "description": "Title of the dialog after unpairing when wireless debugging could not be reached to revoke the permission"
   },
-  "settingsUnpairUnreachableBody": "Ключ підключення цього застосунку видалено, але цього разу не вдалося підключитися до бездротового налагодження, тому дозвіл вмикати й вимикати його не відкликано.",
+  "settingsUnpairUnreachableBody": "Ключ підключення цього застосунку видалено, але цього разу не вдалося підключитися до налагодження через Wi‑Fi, тому дозвіл вмикати й вимикати його не відкликано.",
   "@settingsUnpairUnreachableBody": {
     "description": "First paragraph when unpairing could not reach wireless debugging; the key is deleted but the WRITE_SECURE_SETTINGS grant remains"
   },
@@ -1486,7 +1486,7 @@
   "@settingsUnpairUnreachableRevokeHint": {
     "description": "Second paragraph: the app does not use the remaining permission while unpaired and how to revoke it completely"
   },
-  "settingsUnpairLeftover": "У системному списку «Бездротове налагодження» → «Підключені пристрої» і далі буде «{name}». Він більше не може підключитися, тож його можна залишити; щоб видалити, торкніться його й видаліть.",
+  "settingsUnpairLeftover": "У системному списку «Налагодження через Wi‑Fi» → «Підключені пристрої» і далі буде «{name}». Він більше не може підключитися, тож його можна залишити; щоб видалити, торкніться його й видаліть.",
   "@settingsUnpairLeftover": {
     "description": "Explains that the system Wireless debugging paired devices list still shows this app's entry ({name}) and how to delete it",
     "placeholders": {
@@ -1495,7 +1495,7 @@
       }
     }
   },
-  "settingsUnpairLeftoverAlso": "У системному списку «Бездротове налагодження» → «Підключені пристрої» також лишається «{name}»; торкніться його, щоб видалити.",
+  "settingsUnpairLeftoverAlso": "У системному списку «Налагодження через Wi‑Fi» → «Підключені пристрої» також лишається «{name}»; торкніться його, щоб видалити.",
   "@settingsUnpairLeftoverAlso": {
     "description": "Same as settingsUnpairLeftover but shorter, used after the unreachable paragraphs",
     "placeholders": {

@@ -1346,7 +1346,7 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Atingeți butonul de mai jos pentru a deschide Remedierea erorilor wireless\n2. Activați „Remedierea erorilor wireless” și atingeți „Asociați dispozitivul folosind un cod de asociere”\n3. Glisați în jos din partea de sus a ecranului și, în notificarea acestei aplicații, introduceți codul de asociere de 6 cifre afișat pe ecranul de asociere din Remedierea erorilor wireless",
+  "setupStepPairBody": "1. Atingeți butonul de mai jos pentru a deschide Remedierea erorilor wireless\n2. Porniți „Remedierea erorilor wireless” și atingeți „Asociază dispozitivul folosind codul de conectare”\n3. Glisați în jos din partea de sus a ecranului și, în notificarea acestei aplicații, introduceți codul de 6 cifre afișat pe ecranul de asociere din Remedierea erorilor wireless",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },

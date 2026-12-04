@@ -1346,7 +1346,7 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Toque no botão abaixo para abrir Depuração sem fios\n2. Ative \"Depuração sem fios\" e toque em \"Sincronizar dispositivo com código de sincronização\"\n3. Deslize para baixo a partir do topo do ecrã e, na notificação desta aplicação, introduza o código de sincronização de 6 dígitos apresentado no ecrã de sincronização da Depuração sem fios",
+  "setupStepPairBody": "1. Toque no botão abaixo para abrir Depuração sem fios\n2. Ative \"Depuração sem fios\" e toque em \"Sincronize dispositivo com código de sincronização\"\n3. Deslize para baixo a partir do topo do ecrã e, na notificação desta aplicação, introduza o código de sincronização de 6 dígitos apresentado no ecrã de sincronização da Depuração sem fios",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },

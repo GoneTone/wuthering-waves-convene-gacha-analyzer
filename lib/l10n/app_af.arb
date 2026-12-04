@@ -1346,7 +1346,7 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Tik op die knoppie hieronder om Draadlose ontfouting oop te maak\n2. Skakel “Draadlose ontfouting” aan en tik op “Bind toestel saam met saambindkode”\n3. Swiep van bo af op die skerm en voer in hierdie app se kennisgewing die 6-syfer-saambindkode in wat op die Draadlose ontfouting-saambindskerm gewys word",
+  "setupStepPairBody": "1. Tik op die knoppie hieronder om Draadlose ontfouting oop te maak\n2. Skakel “Draadlose ontfouting” aan en tik op “Gebruik saambindkode om toestel saam te bind”\n3. Swiep van die bokant van die skerm af en voer in hierdie app se kennisgewing die 6-syfer-saambindkode in wat op die saambindskerm van Draadlose ontfouting gewys word",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },
