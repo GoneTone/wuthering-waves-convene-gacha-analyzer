@@ -512,6 +512,19 @@ void main() {
         );
         expect(tester.takeException(), isNull);
         // 長語系加上三星提示時，橫向放不下手動輸入；捲軸要常駐，看得出還能往下捲。
+        final position = tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: find.byType(Scrollbar),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position;
+        expect(position.maxScrollExtent, greaterThan(0));
+        expect(
+          find.text(l.progressManualInputLink).hitTestable(),
+          findsNothing,
+        );
         expect(
           tester.widget<Scrollbar>(find.byType(Scrollbar)).thumbVisibility,
           isTrue,
@@ -530,31 +543,36 @@ void main() {
     );
   }
 
-  testWidgets('portrait phone fits without scrolling, so no scrollbar thumb', (
-    tester,
-  ) async {
-    // 實機直向 1080×2400、dpr 2.625 → 約 411×914 邏輯像素。
-    tester.view.physicalSize = const Size(411, 914);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await pump(
-      tester,
-      const WaitingForCapture(
-        logAccessUnavailable: LogAccessUnavailable.networkNotAllowed,
-      ),
-      vendor: WirelessBlockerVendor.samsung,
-    );
-    // 捲軸常駐只在放不下時畫 thumb；能捲的距離為 0 就不會出現。
-    final position = tester
-        .state<ScrollableState>(
-          find.descendant(
-            of: find.byType(Scrollbar),
-            matching: find.byType(Scrollable),
+  // 測試字型的拉丁字母比實際寬很多，德文在這裡會誤判成要捲；以 Roboto 實測各長語系直向都放得下。
+  for (final locale in [const Locale('zh'), const Locale('en')]) {
+    testWidgets(
+      'portrait phone in ${locale.languageCode} fits without scrolling, so no scrollbar thumb',
+      (tester) async {
+        // 實機直向 1080×2400、dpr 2.625 → 約 411×914 邏輯像素。
+        tester.view.physicalSize = const Size(411, 914);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        await pump(
+          tester,
+          const WaitingForCapture(
+            logAccessUnavailable: LogAccessUnavailable.networkNotAllowed,
           ),
-        )
-        .position;
-    expect(position.maxScrollExtent, 0);
-  });
+          locale: locale,
+          vendor: WirelessBlockerVendor.samsung,
+        );
+        // 捲軸常駐只在放不下時畫 thumb；能捲的距離為 0 就不會出現。
+        final position = tester
+            .state<ScrollableState>(
+              find.descendant(
+                of: find.byType(Scrollbar),
+                matching: find.byType(Scrollable),
+              ),
+            )
+            .position;
+        expect(position.maxScrollExtent, 0);
+      },
+    );
+  }
 
   for (final reason in [
     LogAccessUnavailable.noWifi,

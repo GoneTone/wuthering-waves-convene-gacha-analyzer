@@ -1210,7 +1210,7 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
-  "logSamsungAutoBlockerHint": "Op Samsung-apparaten: Als draadloze foutopsporing niet kan worden ingeschakeld, ga dan naar \"Instellingen\" → \"Beveiliging en privacy\" → \"Automatisch blokkeren\" en zet die uit.",
+  "logSamsungAutoBlockerHint": "Op Samsung-apparaten: Als draadloze foutopsporing niet kan worden ingeschakeld, ga dan naar \"Instellingen\" → \"Beveiliging en privacy\" → \"Automatisch blokkeren\" en zet dit uit.",
   "@logSamsungAutoBlockerHint": {
     "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
   },
@@ -1350,7 +1350,7 @@
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },
-  "setupSamsungAutoBlockerHint": "Samsung-apparaten: Als de schakelaar \"Draadloze foutopsporing\" grijs is en niet reageert, ga dan naar \"Instellingen\" → \"Beveiliging en privacy\" → \"Automatisch blokkeren\" en zet die uit.",
+  "setupSamsungAutoBlockerHint": "Samsung-apparaten: Als de schakelaar \"Draadloze foutopsporing\" grijs is en niet reageert, ga dan naar \"Instellingen\" → \"Beveiliging en privacy\" → \"Automatisch blokkeren\" en zet dit uit.",
   "@setupSamsungAutoBlockerHint": {
     "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },

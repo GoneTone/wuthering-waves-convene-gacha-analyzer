@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -13,6 +14,13 @@ class _Platform extends LogAccessPlatform {
 
   @override
   Future<String> manufacturer() async => _manufacturer;
+}
+
+/// 讀廠牌時丟出平台錯誤的替身。
+class _ThrowingPlatform extends LogAccessPlatform {
+  @override
+  Future<String> manufacturer() async =>
+      throw PlatformException(code: 'manufacturer');
 }
 
 void main() {
@@ -54,16 +62,19 @@ void main() {
     );
   }
 
-  test('provider reads the manufacturer from the platform', () async {
+  test('platform error hides the hint', () async {
     final container = ProviderContainer(
+      // Riverpod 3 預設會自動重試失敗的 provider；關掉才看得到錯誤結果。
+      retry: (_, _) => null,
       overrides: [
-        logAccessPlatformProvider.overrideWithValue(_Platform('samsung')),
+        logAccessPlatformProvider.overrideWithValue(_ThrowingPlatform()),
       ],
     );
     addTearDown(container.dispose);
-    expect(
-      await container.read(wirelessBlockerVendorProvider.future),
-      WirelessBlockerVendor.samsung,
+    await expectLater(
+      container.read(wirelessBlockerVendorProvider.future),
+      throwsA(isA<PlatformException>()),
     );
+    expect(container.read(showSamsungAutoBlockerHintProvider), isFalse);
   });
 }
