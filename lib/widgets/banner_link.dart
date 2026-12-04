@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/app_link.dart';
 
 /// 可點擊的卡池 banner 圖片，hover 時降低透明度、點擊後以系統瀏覽器開啟 URL。

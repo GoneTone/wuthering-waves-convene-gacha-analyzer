@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// 將卡池類型的 i18n [nameKey] 對應至「outlined」風格圖示。
 ///
