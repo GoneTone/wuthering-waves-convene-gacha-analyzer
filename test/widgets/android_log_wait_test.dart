@@ -7,6 +7,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/localization_metada
 import 'package:wuthering_waves_convene_gacha_analyzer/pages/log_access_setup_page.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/android/log_access_platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/android/log_access_resolver.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/services/android/wireless_blocker_vendor.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/android/wuwa_game_package.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
@@ -89,6 +90,7 @@ void main() {
     UpdateProgress progress, {
     bool android = true,
     Locale locale = const Locale('zh'),
+    WirelessBlockerVendor? vendor,
   }) async {
     repo = _Repo(progress);
     platform = _Platform();
@@ -99,6 +101,7 @@ void main() {
           isAndroidProvider.overrideWithValue(android),
           logAccessPlatformProvider.overrideWithValue(platform),
           gachaRepositoryProvider.overrideWith(() => repo),
+          wirelessBlockerVendorProvider.overrideWith((ref) async => vendor),
         ],
         child: MaterialApp(
           theme: buildDarkTheme(),
@@ -453,6 +456,71 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  const samsungHintReasons = [
+    LogAccessUnavailable.wirelessDebuggingOff,
+    LogAccessUnavailable.networkNotAllowed,
+    LogAccessUnavailable.adbConnectFailed,
+  ];
+
+  for (final reason in samsungHintReasons) {
+    testWidgets('samsung sees the auto blocker hint on ${reason.name}', (
+      tester,
+    ) async {
+      final l = await pump(
+        tester,
+        WaitingForCapture(logAccessUnavailable: reason),
+        vendor: WirelessBlockerVendor.samsung,
+      );
+      expect(find.text(l.logSamsungAutoBlockerHint), findsOneWidget);
+    });
+
+    testWidgets(
+      'samsung ${reason.name} fits a landscape phone without overflow',
+      (tester) async {
+        tester.view.physicalSize = const Size(873, 393);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final l = await pump(
+          tester,
+          WaitingForCapture(logAccessUnavailable: reason),
+          vendor: WirelessBlockerVendor.samsung,
+        );
+        expect(tester.takeException(), isNull);
+        expect(
+          find.text(l.progressManualInputLink).hitTestable(),
+          findsOneWidget,
+        );
+      },
+    );
+  }
+
+  for (final reason in [
+    LogAccessUnavailable.noWifi,
+    LogAccessUnavailable.notPaired,
+  ]) {
+    testWidgets(
+      'samsung does not see the auto blocker hint on ${reason.name}',
+      (tester) async {
+        final l = await pump(
+          tester,
+          WaitingForCapture(logAccessUnavailable: reason),
+          vendor: WirelessBlockerVendor.samsung,
+        );
+        expect(find.text(l.logSamsungAutoBlockerHint), findsNothing);
+      },
+    );
+  }
+
+  testWidgets('other vendors do not see the auto blocker hint', (tester) async {
+    final l = await pump(
+      tester,
+      const WaitingForCapture(
+        logAccessUnavailable: LogAccessUnavailable.networkNotAllowed,
+      ),
+    );
+    expect(find.text(l.logSamsungAutoBlockerHint), findsNothing);
+  });
 
   testWidgets('completed shows wireless left on hint', (tester) async {
     final l = await pump(
