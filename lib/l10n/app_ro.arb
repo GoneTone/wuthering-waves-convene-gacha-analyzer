@@ -1210,6 +1210,10 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
+  "logSamsungAutoBlockerHint": "Pe dispozitivele Samsung: dacă remedierea erorilor wireless nu poate fi activată, accesați „Setări” → „Securitate și confidențialitate” → „Auto Blocker” și dezactivați-l.",
+  "@logSamsungAutoBlockerHint": {
+    "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
+  },
   "logUnavailableAdbFailed": "Nu s-a putut conecta la remedierea erorilor wireless. Este posibil ca asocierea să fi expirat; asociați din nou.",
   "@logUnavailableAdbFailed": {
     "description": "Reason shown when the app is paired but cannot connect to wireless debugging"
@@ -1342,9 +1346,13 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. Atingeți butonul de mai jos pentru a deschide Remedierea erorilor wireless\n2. Activați „Folosiți remedierea erorilor wireless” și atingeți „Asociați dispozitivul folosind un cod de asociere”\n3. Glisați în jos din partea de sus a ecranului și, în notificarea acestei aplicații, introduceți codul de asociere de 6 cifre afișat pe ecranul de asociere din Remedierea erorilor wireless",
+  "setupStepPairBody": "1. Atingeți butonul de mai jos pentru a deschide Remedierea erorilor wireless\n2. Porniți „Remedierea erorilor wireless” și atingeți „Asociază dispozitivul folosind codul de conectare”\n3. Glisați în jos din partea de sus a ecranului și, în notificarea acestei aplicații, introduceți codul de 6 cifre afișat pe ecranul de asociere din Remedierea erorilor wireless",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
+  },
+  "setupSamsungAutoBlockerHint": "Dispozitive Samsung: dacă comutatorul „Remedierea erorilor wireless” este gri și nu răspunde, accesați „Setări” → „Securitate și confidențialitate” → „Auto Blocker” și dezactivați-l.",
+  "@setupSamsungAutoBlockerHint": {
+    "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },
   "setupWaitingCode": "Se așteaptă să introduceți codul de asociere în notificare...\nIntroduceți-l cât timp ecranul de asociere din Remedierea erorilor wireless este încă deschis.",
   "@setupWaitingCode": {
