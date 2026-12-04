@@ -160,8 +160,7 @@ class _AndroidLogWaitBodyState extends ConsumerState<AndroidLogWaitBody> {
         children: [
           Text(_reasonText(reason, l), textAlign: TextAlign.center),
           if (_wirelessBlockedReasons.contains(reason) &&
-              ref.watch(wirelessBlockerVendorProvider).value ==
-                  WirelessBlockerVendor.samsung) ...[
+              ref.watch(showSamsungAutoBlockerHintProvider)) ...[
             const SizedBox(height: AppSpacing.s),
             Text(
               l.logSamsungAutoBlockerHint,

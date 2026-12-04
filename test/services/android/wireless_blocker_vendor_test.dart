@@ -28,6 +28,32 @@ void main() {
     }
   });
 
+  for (final (manufacturer, vendor, show) in [
+    ('samsung', WirelessBlockerVendor.samsung, true),
+    ('Google', null, false),
+    ('', null, false),
+  ]) {
+    test(
+      'manufacturer "$manufacturer" resolves to $vendor, hint $show',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            logAccessPlatformProvider.overrideWithValue(
+              _Platform(manufacturer),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        expect(container.read(showSamsungAutoBlockerHintProvider), isFalse);
+        expect(
+          await container.read(wirelessBlockerVendorProvider.future),
+          vendor,
+        );
+        expect(container.read(showSamsungAutoBlockerHintProvider), show);
+      },
+    );
+  }
+
   test('provider reads the manufacturer from the platform', () async {
     final container = ProviderContainer(
       overrides: [

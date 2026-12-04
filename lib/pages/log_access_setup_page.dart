@@ -142,9 +142,7 @@ class _LogAccessSetupPageState extends ConsumerState<LogAccessSetupPage> {
     final pairing = phase == PairingPhase.pairing;
     final waiting = phase == PairingPhase.waitingCode;
     final warning = TextStyle(color: Theme.of(context).gacha.stateWarning);
-    final samsungHint =
-        ref.watch(wirelessBlockerVendorProvider).value ==
-            WirelessBlockerVendor.samsung
+    final samsungHint = ref.watch(showSamsungAutoBlockerHintProvider)
         ? [
             Text(l.setupSamsungAutoBlockerHint, style: warning),
             const SizedBox(height: AppSpacing.s),

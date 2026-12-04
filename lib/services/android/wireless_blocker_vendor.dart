@@ -29,3 +29,10 @@ final wirelessBlockerVendorProvider = FutureProvider<WirelessBlockerVendor?>((
   }
   return vendor;
 });
+
+/// 是否顯示三星「自動封鎖程式」提示；廠牌還沒讀到或不是三星時為 false。
+final showSamsungAutoBlockerHintProvider = Provider<bool>(
+  (ref) =>
+      ref.watch(wirelessBlockerVendorProvider).value ==
+      WirelessBlockerVendor.samsung,
+);
