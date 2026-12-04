@@ -35,9 +35,10 @@
 - **原生端**：`LogAccessChannel.kt` 新增一個方法，回傳 `Build.MANUFACTURER`；`LogAccessPlatform` 加對應的 Dart 方法。
 - **對照**：一個函式依廠牌回傳提示字串，比對時不分大小寫；三星（`samsung`）回傳提示，其他回傳 `null`。設定頁和更新畫面共用這份對照，各自取對應的字串。
 - **設定頁第 3 步**（`log_access_setup_page.dart`，「前往無線偵錯」與「等待配對碼」兩個狀態都顯示；按下按鈕後就會進入等待配對碼，玩家發現開關是灰的、切回 App 時看到的是這個狀態）：放在說明和按鈕之間，警示色、靠左：
-  > 三星裝置：如果「無線偵錯」的開關是灰色、按了沒反應，請到「設定」→「安全性與隱私」→「自動封鎖程式」把它關閉。
+  > 三星裝置：如果「無線偵錯」的開關是灰色、按了沒反應，請到「設定」→「安全性與隱私權」→「自動封鎖程式」把它關閉。
 - **更新等待畫面**（`android_log_wait_body.dart`）：遇到 `wirelessDebuggingOff`、`networkNotAllowed`、`adbConnectFailed` 時，放在原因說明下方，警示色、置中，樣式同 `logRootDeniedHint`：
-  > 三星裝置如果無法開啟無線偵錯，請到「設定」→「安全性與隱私」→「自動封鎖程式」把它關閉。
+  > 三星裝置如果無法開啟無線偵錯，請到「設定」→「安全性與隱私權」→「自動封鎖程式」把它關閉。
+- **Android 更新等待畫面的捲軸**：長語系（例如英文、德文）加上提示後，手機橫向時「手動輸入喚取記錄網址」會被擠到下面。使用者決定接受捲動，但捲軸要常駐（`Scrollbar(thumbVisibility: true)`），內容放得下時不畫捲軸；不加底部漸層或「往下捲」圓鈕，因為圓鈕會蓋住底部的按鈕。只改 Android，電腦版維持 `AppDialog(scrollable: true)`。
 - **統一用詞**：`setupStepPairBody` 第 2 點的「使用無線偵錯功能」改成「無線偵錯」，跟提示一致，31 語一起改。
 - **翻譯**：兩個新字串和改過的 `setupStepPairBody` 都要 31 語全翻；「自動封鎖程式」與選單路徑盡量用各語言三星官方的名稱。
 - **Log**：第一次判斷出已知廠牌時寫一筆英文 info log（帶 `Build.MANUFACTURER` 原值與對應的廠牌），讓匯出的 log 能看出這台裝置會顯示提示；觸發原因由既有的更新流程 log 提供，不在 widget build 裡重複記錄。
@@ -50,5 +51,5 @@
 
 ## 留給實作的決定
 
-- 「安全性與隱私」是否就是台灣三星 One UI 的實際選單名稱，以及各語言的三星官方名稱，需要查證或找實機核對。
+- 各語言的三星官方名稱：台灣已查證為「安全性與隱私權」→「自動封鎖程式」（[Samsung 台灣說明頁](https://www.samsung.com/tw/support/mobile-devices/protect-your-galaxy-device-with-the-new-auto-blocker-feature/)）；其他語言的查證結果見各 ARB。
 - 廠牌值在哪一層讀取與快取（每個畫面各讀一次，或用 provider 只讀一次），由實作者依現有 `logAccessPlatformProvider` 的慣例決定。
