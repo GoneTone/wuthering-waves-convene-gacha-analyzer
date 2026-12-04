@@ -24,8 +24,8 @@ dependencies:
   intl: ^0.20.2
   logging: ^1.3.0
   package_info_plus: ^9.0.1
-  window_manager: ^0.5.2
-  screen_retriever: ^0.2.2
+  window_manager: ^0.7.2
+  screen_retriever: ^0.4.2
   url_launcher: ^6.3.3
   font_awesome_flutter: ^11.0.0
   pub_semver: ^2.2.1
@@ -64,3 +64,10 @@ flutter:
     - assets/icons/
     - assets/banners/
     - assets/platforms/
+
+# window_manager／screen_retriever 底層的 cnativeapi 會在建置時編 C++ 核心；
+# Android 用不到（只在 Windows 呼叫），跳過以免多編一份進 APK。
+hooks:
+  user_defines:
+    cnativeapi:
+      skip_platforms: [android]
