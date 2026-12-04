@@ -27,6 +27,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/ads.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/localization_metadata.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/review_prompt.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/settings.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/item_image_cache_usage.dart';
@@ -506,6 +507,19 @@ class _AboutContent extends ConsumerWidget {
             ],
           ),
         ),
+        if (ref.watch(isAndroidProvider)) ...[
+          const SizedBox(height: AppSpacing.s),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: OutlinedButton.icon(
+              key: const ValueKey('settings.rateOnPlayButton'),
+              onPressed: () =>
+                  ref.read(reviewPromptProvider).openStoreListing(),
+              icon: const Icon(Icons.star_outline, size: 18),
+              label: Text(l.aboutRateOnPlay),
+            ),
+          ),
+        ],
         const SizedBox(height: AppSpacing.xs),
         // 固定的英文署名，由右往左的語言下也維持「Developed by GoneTone」的語序。
         Wrap(
