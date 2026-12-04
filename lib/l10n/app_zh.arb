@@ -975,6 +975,10 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
+  "logSamsungAutoBlockerHint": "三星裝置如果無法開啟無線偵錯，請到「設定」→「安全性與隱私權」→「自動封鎖程式」把它關閉。",
+  "@logSamsungAutoBlockerHint": {
+    "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
+  },
   "logUnavailableAdbFailed": "連不上無線偵錯。可能是配對已失效，請重新配對。",
   "@logUnavailableAdbFailed": {
     "description": "Reason shown when the app is paired but cannot connect to wireless debugging"
@@ -1107,9 +1111,13 @@
   "@setupStepPair": {
     "description": "Pairing guide step 3 title"
   },
-  "setupStepPairBody": "1. 按下方按鈕，會跳到「無線偵錯」\n2. 打開「使用無線偵錯功能」，點「使用配對碼配對裝置」\n3. 從螢幕頂端往下拉，在本 App 的通知中，輸入「無線偵錯」配對畫面上顯示的 6 位數配對碼",
+  "setupStepPairBody": "1. 按下方按鈕，會跳到「無線偵錯」\n2. 打開「無線偵錯」，點「使用配對碼配對裝置」\n3. 從螢幕頂端往下拉，在本 App 的通知中，輸入「無線偵錯」配對畫面上顯示的 6 位數配對碼",
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
+  },
+  "setupSamsungAutoBlockerHint": "三星裝置：如果「無線偵錯」的開關是灰色、按了沒反應，請到「設定」→「安全性與隱私權」→「自動封鎖程式」把它關閉。",
+  "@setupSamsungAutoBlockerHint": {
+    "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },
   "setupWaitingCode": "等待你在通知輸入配對碼...\n配對碼要在「無線偵錯」的配對畫面開著時輸入。",
   "@setupWaitingCode": {
