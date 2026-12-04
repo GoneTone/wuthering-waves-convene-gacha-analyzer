@@ -1210,7 +1210,7 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
-  "logSamsungAutoBlockerHint": "Pe dispozitivele Samsung: dacă remedierea erorilor wireless nu poate fi activată, accesați „Setări” → „Securitate și confidențialitate” → „Blocare automată” și dezactivați-o.",
+  "logSamsungAutoBlockerHint": "Pe dispozitivele Samsung: dacă remedierea erorilor wireless nu poate fi activată, accesați „Setări” → „Securitate și confidențialitate” → „Auto Blocker” și dezactivați-l.",
   "@logSamsungAutoBlockerHint": {
     "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
   },
@@ -1350,7 +1350,7 @@
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },
-  "setupSamsungAutoBlockerHint": "Dispozitive Samsung: dacă comutatorul „Remedierea erorilor wireless” este gri și nu răspunde, accesați „Setări” → „Securitate și confidențialitate” → „Blocare automată” și dezactivați-o.",
+  "setupSamsungAutoBlockerHint": "Dispozitive Samsung: dacă comutatorul „Remedierea erorilor wireless” este gri și nu răspunde, accesați „Setări” → „Securitate și confidențialitate” → „Auto Blocker” și dezactivați-l.",
   "@setupSamsungAutoBlockerHint": {
     "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },

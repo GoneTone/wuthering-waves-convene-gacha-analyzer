@@ -1210,7 +1210,7 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
-  "logSamsungAutoBlockerHint": "Samsung-laitteissa: Jos langatonta virheenkorjausta ei voi ottaa käyttöön, siirry kohtaan ”Asetukset” → ”Turvallisuus ja yksityisyys” → ”Automaattinen esto” ja poista se käytöstä.",
+  "logSamsungAutoBlockerHint": "Samsung-laitteissa: Jos langatonta virheenkorjausta ei voi ottaa käyttöön, siirry kohtaan ”Asetukset” → ”Tietoturva ja tietosuoja” → ”Automaattinen esto” ja poista se käytöstä.",
   "@logSamsungAutoBlockerHint": {
     "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
   },
@@ -1350,7 +1350,7 @@
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },
-  "setupSamsungAutoBlockerHint": "Samsung-laitteet: Jos ”Langaton virheenkorjaus” -kytkin on harmaa eikä reagoi, siirry kohtaan ”Asetukset” → ”Turvallisuus ja yksityisyys” → ”Automaattinen esto” ja poista se käytöstä.",
+  "setupSamsungAutoBlockerHint": "Samsung-laitteet: Jos ”Langaton virheenkorjaus” -kytkin on harmaa eikä reagoi, siirry kohtaan ”Asetukset” → ”Tietoturva ja tietosuoja” → ”Automaattinen esto” ja poista se käytöstä.",
   "@setupSamsungAutoBlockerHint": {
     "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },

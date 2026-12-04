@@ -51,5 +51,5 @@
 
 ## 留給實作的決定
 
-- 各語言的三星官方名稱：台灣已查證為「安全性與隱私權」→「自動封鎖程式」（[Samsung 台灣說明頁](https://www.samsung.com/tw/support/mobile-devices/protect-your-galaxy-device-with-the-new-auto-blocker-feature/)）；其他語言的查證結果見各 ARB。
+- 各語言的三星官方名稱：台灣已查證為「安全性與隱私權」→「自動封鎖程式」（[Samsung 台灣說明頁](https://www.samsung.com/tw/support/mobile-devices/protect-your-galaxy-device-with-the-new-auto-blocker-feature/)）；29 個語言對照 Samsung 各國官方說明頁（One UI 6.1.1 指南）。查不到官方頁面的語言：af、ca 依各語言慣用譯法；sr 只有拉丁字母版，Cyrillic 由拉丁版轉寫；pt 頁面步驟誤用巴西的「Configurações」，依同頁內文與葡萄牙慣例用「Definições」；pt_BR 頁面寫縮寫「Config.」，用完整的「Configurações」；ro 官方頁面保留英文「Auto Blocker」。
 - 廠牌值在哪一層讀取與快取（每個畫面各讀一次，或用 provider 只讀一次），由實作者依現有 `logAccessPlatformProvider` 的慣例決定。

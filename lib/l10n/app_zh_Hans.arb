@@ -1206,7 +1206,7 @@
   "@logRootDeniedHint": {
     "description": "Extra hint when the device has su but root access was denied or never granted (root managers like Magisk may remember the denial and stop asking)"
   },
-  "logSamsungAutoBlockerHint": "三星设备如果无法开启无线调试，请到「设置」→「安全和隐私」→「自动拦截程序」把它关闭。",
+  "logSamsungAutoBlockerHint": "三星设备如果无法开启无线调试，请到「设置」→「安全与隐私」→「自动拦截程序」把它关闭。",
   "@logSamsungAutoBlockerHint": {
     "description": "Extra hint on Samsung devices when the app cannot turn on wireless debugging during an update (Auto Blocker may block it). Use Samsung's official names for the Settings path."
   },
@@ -1346,7 +1346,7 @@
   "@setupStepPairBody": {
     "description": "Pairing guide step 3 instructions. Keep the line breaks."
   },
-  "setupSamsungAutoBlockerHint": "三星设备：如果「无线调试」的开关是灰色、点了没反应，请到「设置」→「安全和隐私」→「自动拦截程序」把它关闭。",
+  "setupSamsungAutoBlockerHint": "三星设备：如果「无线调试」的开关是灰色、点了没反应，请到「设置」→「安全与隐私」→「自动拦截程序」把它关闭。",
   "@setupSamsungAutoBlockerHint": {
     "description": "Shown under pairing step 3 only on Samsung devices: Auto Blocker greys out the Wireless debugging switch. Use Samsung's official names for the Settings path in this language."
   },
