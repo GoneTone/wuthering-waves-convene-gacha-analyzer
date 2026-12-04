@@ -8,7 +8,6 @@ import 'package:go_router/go_router.dart';
 import 'package:logging/logging.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:window_manager/window_manager.dart';
 
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/layout.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/landscape_input_host.dart';
@@ -41,7 +40,6 @@ Future<void> main() async {
 
       if (Platform.isWindows) {
         await RustLib.init();
-        await windowManager.ensureInitialized();
         await WindowStateKeeper.bootstrap();
       }
 
@@ -176,9 +174,9 @@ class _MainAppState extends ConsumerState<MainApp> {
       onGenerateTitle: (ctx) {
         final title = AppLocalizations.of(ctx)!.appName;
         if (Platform.isWindows) {
-          scheduleMicrotask(() async {
+          scheduleMicrotask(() {
             try {
-              await windowManager.setTitle(title);
+              WindowStateKeeper.mainWindow?.title = title;
             } catch (e, st) {
               Logger('app.window').warning('setTitle failed', e, st);
             }
