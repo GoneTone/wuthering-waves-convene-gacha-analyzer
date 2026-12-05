@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:logging/logging.dart';
 
 import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_localizations.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/pages/log_access_setup_page.dart';
@@ -30,7 +31,15 @@ class AndroidLogWaitBody extends ConsumerStatefulWidget {
 /// [AndroidLogWaitBody] 的狀態：切回前景時重新判斷讀取方式。
 class _AndroidLogWaitBodyState extends ConsumerState<AndroidLogWaitBody> {
   /// 切回前景時觸發重新判斷（玩家可能剛打開無線偵錯、授權或裝好遊戲）。
+  /// 本畫面的 logger（沿用讀取方式判斷的 logger 名稱）。
+  static final _log = Logger('capture.android');
+
   late final AppLifecycleListener _lifecycle;
+
+  /// 因為沒連 Wi‑Fi 而停下時定期檢查，連上就重新判斷。
+  ///
+  /// 從通知欄開 Wi‑Fi 時，收起通知欄（回到前景）那一刻通常還沒連上，只靠回到前景會漏掉。
+  Timer? _wifiPoll;
 
   @override
   void initState() {
@@ -38,12 +47,40 @@ class _AndroidLogWaitBodyState extends ConsumerState<AndroidLogWaitBody> {
     _lifecycle = AppLifecycleListener(
       onResume: () => unawaited(_retryIfBlocked()),
     );
+    _syncWifiPoll();
+  }
+
+  @override
+  void didUpdateWidget(AndroidLogWaitBody oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _syncWifiPoll();
   }
 
   @override
   void dispose() {
+    _wifiPoll?.cancel();
     _lifecycle.dispose();
     super.dispose();
+  }
+
+  /// 只有停在「沒連 Wi‑Fi」時才持續檢查。
+  void _syncWifiPoll() {
+    final noWifi =
+        widget.progress.logAccessUnavailable == LogAccessUnavailable.noWifi;
+    if (!noWifi) {
+      _wifiPoll?.cancel();
+      _wifiPoll = null;
+    } else {
+      _wifiPoll ??= Timer.periodic(wifiPollInterval, (_) => _pollWifi());
+    }
+  }
+
+  /// 連上 Wi‑Fi 就請 repository 重新判斷。
+  Future<void> _pollWifi() async {
+    if (!await ref.read(logAccessPlatformProvider).isWifiConnected()) return;
+    if (!mounted) return;
+    _log.info('wifi connected while blocked, retrying log access');
+    await ref.read(gachaRepositoryProvider.notifier).retryLogAccess();
   }
 
   /// 沒有自動讀取方式時請 repository 重新判斷。
