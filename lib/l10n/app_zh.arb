@@ -967,7 +967,7 @@
   "@logUnavailableNotPaired": {
     "description": "Reason shown when wireless debugging has not been paired yet"
   },
-  "logUnavailableNoWifi": "無線偵錯只能在連上 Wi‑Fi 時使用。連上 Wi‑Fi 後就會自動繼續，也可以改用手動輸入記錄網址。",
+  "logUnavailableNoWifi": "無線偵錯只能在連上 Wi‑Fi 時使用。連上 Wi‑Fi 後就會自動繼續，也可以改用手動輸入喚取記錄網址。",
   "@logUnavailableNoWifi": {
     "description": "Reason shown when the device is not on Wi-Fi so wireless debugging cannot be used"
   },
