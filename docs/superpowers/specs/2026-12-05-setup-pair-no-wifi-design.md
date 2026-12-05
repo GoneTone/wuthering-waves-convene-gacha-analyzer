@@ -34,7 +34,7 @@
 - **狀態**：`AdbPairingState` 新增 `noWifi`。`refresh()` 在 `ready` 與 `waitingCode` 兩個階段（檢查完開發人員選項與通知權限之後）呼叫 `isWifiConnected()` 更新它。
 - **等待中斷線**：在 `waitingCode` 時偵測到沒 Wi‑Fi，就停止配對服務並退回 `ready`，畫面顯示同一份提示；連回 Wi‑Fi 後玩家重新按「前往無線偵錯」。
 - **畫面**（`log_access_setup_page.dart` 第 3 步）：`noWifi` 時，在步驟說明下方顯示警示色提示（樣式同三星提示），「前往無線偵錯」按鈕 `onPressed: null`，三星 Auto Blocker 提示隱藏（原因已確定是 Wi‑Fi）。
-- **自動恢復**：沿用頁面既有的 `AppLifecycleListener(onResume: refresh)`。Flutter 在視窗失去焦點（下拉通知欄）時回報 `inactive`，收起後回到 `resumed`，會觸發 `refresh()`。已在模擬器（Android 15）確認「停在本頁、下拉通知欄開／關 Wi‑Fi、收起」兩個方向都會更新畫面；更新路徑的等待畫面同樣會自動繼續。
+- **自動恢復**：只靠回到前景（`AppLifecycleListener(onResume: refresh)`）不夠。實機回報：從通知欄開 Wi‑Fi 後收起，回到前景那一刻 Wi‑Fi 通常還沒成為有效網路（模擬器實測約晚 6 秒），之後沒有任何東西再觸發檢查，要再拉一次通知欄才會繼續。因此設定頁與更新等待畫面在「沒連 Wi‑Fi」期間每秒檢查一次（`wifiPollInterval`），連上就立刻繼續；回到前景的檢查保留。已在模擬器（Android 15）用「開 Wi‑Fi 後立刻收起通知欄、不再操作」確認兩個畫面都會自動繼續。
 - **文字**：新增一條字串（例如 `setupNoWifi`），內容如上方畫面，31 種語言全翻；不沿用 `logUnavailableNoWifi`（它含「回到本 App」與「手動輸入網址」，在設定頁不適用）。
 - **Log**：`capture.pairing` 記錄 `pairing blocked: no wifi phase=...`，以及等待中斷線時停止配對服務。
 - **測試**：狀態測試鎖住 `refresh()` 在沒 Wi‑Fi 時設定 `noWifi`、等待中斷線會停服務並退回 `ready`；版面測試鎖住提示出現、按鈕禁用、三星提示隱藏，連上後恢復原狀。
