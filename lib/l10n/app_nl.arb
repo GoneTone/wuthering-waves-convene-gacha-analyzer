@@ -1382,7 +1382,7 @@
   "@setupGrantHowTitle": {
     "description": "Card title for how to enable the extra option"
   },
-  "setupGrantHowBody": "1. Open Ontwikkelaarsopties\n2. Zoek de schakelaar voor beveiliging van USB-foutopsporing of het bewaken van rechten en zet die aan, bijvoorbeeld:\n• Xiaomi: \"USB-foutopsporing (beveiligingsinstellingen)\"\n• OPPO / realme: \"Rechtenbewaking uitschakelen\"\n3. Zorg dat draadloze foutopsporing aan staat, kom terug en tik op Opnieuw proberen",
+  "setupGrantHowBody": "1. Open Ontwikkelaarsopties\n2. Zet de schakelaar voor het merk van je apparaat aan:\n• Xiaomi: \"USB-foutopsporing (beveiligingsinstellingen)\"\n• OPPO / realme: \"Rechtenbewaking uitschakelen\"\nLet op: zet de schakelaar hierboven aan, niet \"USB-foutopsporing\".\n3. Zorg dat draadloze foutopsporing aan staat, kom terug en tik op Opnieuw proberen\n\nKun je de schakelaar niet vinden? Tik hieronder op Overslaan en zet draadloze foutopsporing bij elke update zelf aan.",
   "@setupGrantHowBody": {
     "description": "Generic steps to enable the vendor-specific security option, with examples. Keep the line breaks."
   },
