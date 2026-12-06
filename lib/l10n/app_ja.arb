@@ -774,6 +774,8 @@
   "settingsImportData": "データをインポート",
   "settingsImportOtherPlatform": "他のプラットフォームからインポート",
   "platformPickerTitle": "インポート元のプラットフォームを選択",
+  "platformPickerRequestHint": "ご希望のプラットフォームがありませんか？",
+  "platformPickerRequestLink": "Issue を作成してお知らせください",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "シェア画像を生成",

@@ -774,6 +774,8 @@
   "settingsImportData": "Εισαγωγή δεδομένων",
   "settingsImportOtherPlatform": "Εισαγωγή από άλλες πλατφόρμες",
   "platformPickerTitle": "Επιλέξτε πλατφόρμα προέλευσης",
+  "platformPickerRequestHint": "Δεν βρίσκετε την πλατφόρμα που θέλετε;",
+  "platformPickerRequestLink": "Δημιουργήστε ένα Issue για να μας ενημερώσετε",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com · pulls JSON",
   "shareImageButton": "Δημιουργία εικόνας κοινοποίησης",

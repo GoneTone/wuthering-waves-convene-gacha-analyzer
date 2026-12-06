@@ -774,6 +774,8 @@
   "settingsImportData": "นำเข้าข้อมูล",
   "settingsImportOtherPlatform": "นำเข้าจากแพลตฟอร์มอื่น",
   "platformPickerTitle": "เลือกแพลตฟอร์มต้นทาง",
+  "platformPickerRequestHint": "ไม่มีแพลตฟอร์มที่คุณต้องการใช่ไหม?",
+  "platformPickerRequestLink": "สร้าง Issue เพื่อแจ้งให้เราทราบ",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "สร้างรูปสำหรับแชร์",

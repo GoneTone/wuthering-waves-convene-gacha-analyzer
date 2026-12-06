@@ -774,6 +774,8 @@
   "settingsImportData": "Importera data",
   "settingsImportOtherPlatform": "Importera från andra plattformar",
   "platformPickerTitle": "Välj en källplattform",
+  "platformPickerRequestHint": "Saknas plattformen du vill ha?",
+  "platformPickerRequestLink": "Skapa ett Issue och berätta för oss",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "Skapa delningsbild",

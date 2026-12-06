@@ -774,6 +774,8 @@
   "settingsImportData": "Adatok importálása",
   "settingsImportOtherPlatform": "Importálás más platformokról",
   "platformPickerTitle": "Válassza ki a forrásplatformot",
+  "platformPickerRequestHint": "Nem találja a kívánt platformot?",
+  "platformPickerRequestLink": "Hozzon létre egy Issue-t, és jelezze nekünk",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "Megosztható kép készítése",

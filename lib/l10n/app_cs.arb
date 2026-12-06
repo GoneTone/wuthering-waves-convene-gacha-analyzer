@@ -774,6 +774,8 @@
   "settingsImportData": "Importovat data",
   "settingsImportOtherPlatform": "Importovat z jiných platforem",
   "platformPickerTitle": "Vyberte zdrojovou platformu",
+  "platformPickerRequestHint": "Nenašli jste požadovanou platformu?",
+  "platformPickerRequestLink": "Dejte nám vědět vytvořením Issue",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "Vytvořit obrázek ke sdílení",

@@ -774,6 +774,8 @@
   "settingsImportData": "ייבוא נתונים",
   "settingsImportOtherPlatform": "ייבוא מפלטפורמות אחרות",
   "platformPickerTitle": "בחירת פלטפורמת מקור",
+  "platformPickerRequestHint": "לא מוצאים את הפלטפורמה שרציתם?",
+  "platformPickerRequestLink": "פתחו Issue וספרו לנו",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "יצירת תמונה לשיתוף",

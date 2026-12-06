@@ -774,6 +774,8 @@
   "settingsImportData": "Importar datos",
   "settingsImportOtherPlatform": "Importar de otras plataformas",
   "platformPickerTitle": "Elige la plataforma de origen",
+  "platformPickerRequestHint": "¿No encuentras la plataforma que buscas?",
+  "platformPickerRequestLink": "Crea una Issue para avisarnos",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・JSON de tiradas",
   "shareImageButton": "Generar imagen para compartir",

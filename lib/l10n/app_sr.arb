@@ -774,6 +774,8 @@
   "settingsImportData": "Увези податке",
   "settingsImportOtherPlatform": "Увези са других платформи",
   "platformPickerTitle": "Изаберите изворну платформу",
+  "platformPickerRequestHint": "Нема платформе коју желите?",
+  "platformPickerRequestLink": "Направите Issue и јавите нам",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "Направи слику за дељење",
