@@ -2,7 +2,7 @@
 
 # 鸣潮唤取卡池分析 Wuthering Waves Convene Gacha Analyzer
 
-[繁體中文](README.md) | 简体中文 | [English](README_EN.md) | [日本語](README_JA-JP.md)
+[English](README.md) | [繁體中文](README_ZH-HANT.md) | 简体中文 | [日本語](README_JA-JP.md)
 
 [![Crowdin](https://badges.crowdin.net/wuthering-waves-convene-gacha-analyzer/localized.svg)](https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer)
 
