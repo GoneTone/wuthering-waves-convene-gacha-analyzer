@@ -11,6 +11,7 @@ import 'package:logging/logging.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/layout.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/app_info.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/log_service.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/data/app_repo.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_localizations.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/models/accounts_bundle.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/accounts_export.dart';
@@ -1479,7 +1480,7 @@ class _LogsSection extends ConsumerWidget {
           runSpacing: AppSpacing.s,
           children: [
             OutlinedButton.icon(
-              onPressed: openNewIssuePage,
+              onPressed: () => openExternalUrl(Uri.parse(AppRepo.newIssueUrl)),
               icon: const Icon(Icons.bug_report_outlined, size: 18),
               label: Text(l.settingsLogsReport),
             ),

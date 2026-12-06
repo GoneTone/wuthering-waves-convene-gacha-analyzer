@@ -2,8 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:logging/logging.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import 'package:wuthering_waves_convene_gacha_analyzer/data/app_repo.dart';
-
 /// 連結預設色（primary）。
 ///
 /// 與 [linkHoverColor] 一起構成全應用程式統一的連結色系；想在不同連結元件
@@ -63,13 +61,17 @@ class _AppLinkState extends State<AppLink> {
   }
 }
 
-/// 以系統瀏覽器開啟 [uri]；無法啟動時記錄 warning 並靜默返回。
+/// 以系統瀏覽器開啟 [uri]；無法啟動或開啟失敗時記錄 warning 並靜默返回。
 Future<void> openExternalUrl(Uri uri) async {
   if (!await canLaunchUrl(uri)) {
     Logger('ui.link').warning('openExternalUrl: cannot launch $uri');
     return;
   }
-  await launchUrl(uri, mode: LaunchMode.externalApplication);
+  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+    Logger(
+      'ui.link',
+    ).warning('openExternalUrl: launchUrl returned false for $uri');
+  }
 }
 
 /// 解析 [url] 字串後以系統瀏覽器開啟；URL 無效時以 [context] 作為前綴記錄
@@ -84,15 +86,4 @@ Future<void> openExternalUrlString(
     return;
   }
   await openExternalUrl(uri);
-}
-
-/// 以系統瀏覽器開啟 GitHub 建立新 Issue 的頁面。
-///
-/// 刻意不走 [openExternalUrl] 的 `canLaunchUrl` 預檢：Android manifest 沒宣告
-/// https `VIEW` 查詢，預檢可能回 false 而什麼都不開。
-Future<void> openNewIssuePage() async {
-  final uri = Uri.parse(AppRepo.newIssueUrl);
-  if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-    Logger('ui.link').warning('openNewIssuePage: launchUrl returned false');
-  }
 }
