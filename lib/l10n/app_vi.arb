@@ -774,6 +774,8 @@
   "settingsImportData": "Nhập dữ liệu",
   "settingsImportOtherPlatform": "Nhập từ nền tảng khác",
   "platformPickerTitle": "Chọn nền tảng nguồn",
+  "platformPickerRequestHint": "Không thấy nền tảng bạn muốn?",
+  "platformPickerRequestLink": "Tạo Issue để cho chúng tôi biết",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "Tạo ảnh chia sẻ",

@@ -774,6 +774,8 @@
   "settingsImportData": "Importér data",
   "settingsImportOtherPlatform": "Importér fra andre platforme",
   "platformPickerTitle": "Vælg en kildeplatform",
+  "platformPickerRequestHint": "Mangler den platform, du ønsker?",
+  "platformPickerRequestLink": "Opret et Issue og fortæl os det",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "Opret delingsbillede",

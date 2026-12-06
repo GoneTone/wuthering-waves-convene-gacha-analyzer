@@ -605,6 +605,8 @@
   "settingsImportData": "匯入資料",
   "settingsImportOtherPlatform": "從其他平台匯入",
   "platformPickerTitle": "選擇匯入來源平台",
+  "platformPickerRequestHint": "沒有您想要的平台嗎？",
+  "platformPickerRequestLink": "建立 Issue 告訴我們",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "生成分享圖",

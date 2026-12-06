@@ -774,6 +774,8 @@
   "settingsImportData": "데이터 가져오기",
   "settingsImportOtherPlatform": "다른 플랫폼에서 가져오기",
   "platformPickerTitle": "가져올 플랫폼 선택",
+  "platformPickerRequestHint": "원하는 플랫폼이 없나요?",
+  "platformPickerRequestLink": "Issue를 만들어 알려 주세요",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "공유 이미지 만들기",

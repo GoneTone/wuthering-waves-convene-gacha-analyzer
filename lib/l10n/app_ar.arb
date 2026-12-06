@@ -774,6 +774,8 @@
   "settingsImportData": "استيراد البيانات",
   "settingsImportOtherPlatform": "استيراد من منصات أخرى",
   "platformPickerTitle": "اختر المنصة المصدر",
+  "platformPickerRequestHint": "لا تجد المنصة التي تريدها؟",
+  "platformPickerRequestLink": "أنشئ Issue لإخبارنا",
   "platformWuwaTracker": "WuWa Tracker",
   "platformWuwaTrackerSubtitle": "wuwatracker.com・pulls JSON",
   "shareImageButton": "إنشاء صورة للمشاركة",
