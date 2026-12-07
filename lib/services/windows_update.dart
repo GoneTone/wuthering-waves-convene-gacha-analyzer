@@ -1,0 +1,287 @@
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:crypto/crypto.dart';
+import 'package:ffi/ffi.dart';
+import 'package:http/http.dart' as http;
+import 'package:logging/logging.dart';
+
+import 'package:wuthering_waves_convene_gacha_analyzer/services/app_release_checker.dart';
+
+/// 安裝檔下載的 logger。
+final _log = Logger('release.download');
+
+/// 讀取安裝位置的 logger。
+final _installLog = Logger('release.install');
+
+/// [downloadInstaller] 失敗時拋出的 sealed 類別。
+sealed class InstallerDownloadError implements Exception {
+  /// 建立 [InstallerDownloadError]。
+  const InstallerDownloadError();
+}
+
+/// 伺服器回應非 200。
+class InstallerDownloadHttp extends InstallerDownloadError {
+  /// 建立 [InstallerDownloadHttp]。
+  const InstallerDownloadHttp(this.status);
+
+  /// HTTP 狀態碼。
+  final int status;
+}
+
+/// 連線、串流中斷或寫入暫存檔失敗；原始例外見 log。
+class InstallerDownloadNetwork extends InstallerDownloadError {
+  /// 建立 [InstallerDownloadNetwork]。
+  const InstallerDownloadNetwork();
+}
+
+/// 下載內容的 SHA-256 與 release 提供的不符。
+class InstallerDigestMismatch extends InstallerDownloadError {
+  /// 建立 [InstallerDigestMismatch]。
+  const InstallerDigestMismatch();
+}
+
+/// release 沒有提供 SHA-256，無法驗證所以不下載。
+class InstallerDigestMissing extends InstallerDownloadError {
+  /// 建立 [InstallerDigestMissing]。
+  const InstallerDigestMissing();
+}
+
+/// 下載網址不是 https，拒絕下載。
+class InstallerDownloadInsecureUrl extends InstallerDownloadError {
+  /// 建立 [InstallerDownloadInsecureUrl]。
+  const InstallerDownloadInsecureUrl();
+}
+
+/// 下載 [asset] 到 `<dir>/<asset.name>`，邊寫 `.part` 邊算 SHA-256，相符才改名並回傳。
+///
+/// 任何失敗都會刪除 `.part` 並拋 [InstallerDownloadError]；沒有雜湊或不是 https 時不發請求。
+/// [onProgress] 的 `total` 為回應的 Content-Length，未提供時為 0。
+Future<File> downloadInstaller({
+  required http.Client client,
+  required InstallerAsset asset,
+  required Directory dir,
+  required void Function(({int bytes, int total})) onProgress,
+}) async {
+  final expected = asset.sha256;
+  if (expected == null) {
+    _log.warning('installer digest missing asset=${asset.name}');
+    throw const InstallerDigestMissing();
+  }
+  if (asset.url.scheme != 'https') {
+    _log.warning(
+      'installer url not https asset=${asset.name} scheme=${asset.url.scheme}',
+    );
+    throw const InstallerDownloadInsecureUrl();
+  }
+  final target = File('${dir.path}${Platform.pathSeparator}${asset.name}');
+  final part = File('${target.path}.part');
+  IOSink? out;
+  try {
+    await dir.create(recursive: true);
+    final response = await client.send(http.Request('GET', asset.url));
+    if (response.statusCode != 200) {
+      _log.warning(
+        'installer download http error asset=${asset.name} status=${response.statusCode}',
+      );
+      throw InstallerDownloadHttp(response.statusCode);
+    }
+    final total = response.contentLength ?? 0;
+    _log.info('installer download start asset=${asset.name} total=$total');
+    late Digest digest;
+    final hasher = sha256.startChunkedConversion(
+      ChunkedConversionSink<Digest>.withCallback((d) => digest = d.single),
+    );
+    out = part.openWrite();
+    var bytes = 0;
+    await for (final chunk in response.stream) {
+      out.add(chunk);
+      hasher.add(chunk);
+      bytes += chunk.length;
+      onProgress((bytes: bytes, total: total));
+    }
+    await out.close();
+    out = null;
+    hasher.close();
+    if (digest.toString() != expected) {
+      _log.warning(
+        'installer digest mismatch asset=${asset.name} bytes=$bytes expected=$expected actual=$digest',
+      );
+      throw const InstallerDigestMismatch();
+    }
+    final file = await part.rename(target.path);
+    _log.info(
+      'installer download done asset=${asset.name} bytes=$bytes total=$total',
+    );
+    return file;
+  } on InstallerDownloadError {
+    await _discard(out, part);
+    rethrow;
+  } on Object catch (e, st) {
+    _log.warning('installer download failed asset=${asset.name}', e, st);
+    await _discard(out, part);
+    throw const InstallerDownloadNetwork();
+  }
+}
+
+/// 關閉 [out]（Windows 上開著的 handle 會擋住刪除）後刪除 [part]；清理本身的失敗只記 log。
+Future<void> _discard(IOSink? out, File part) async {
+  try {
+    await out?.close();
+  } on Object catch (e, st) {
+    _log.warning('installer partial sink close failed', e, st);
+  }
+  try {
+    if (await part.exists()) await part.delete();
+  } on FileSystemException catch (e, st) {
+    _log.warning('installer partial file delete failed', e, st);
+  }
+}
+
+/// [file] 存在且 SHA-256 等於 [sha256Hex]（不分大小寫）。
+Future<bool> installerMatches(File file, String sha256Hex) async {
+  try {
+    if (!await file.exists()) return false;
+    final digest = await sha256.bind(file.openRead()).first;
+    return digest.toString() == sha256Hex.toLowerCase();
+  } on FileSystemException catch (e, st) {
+    _log.warning('installer digest check failed', e, st);
+    return false;
+  }
+}
+
+/// PowerShell 視為單引號的字元：`'` 與 U+2018～U+201B 智慧引號。
+final _psSingleQuotes = RegExp('[\'‘-‛]');
+
+/// 把 [value] 包成 PowerShell 單引號字串，內含的單引號字元一律成對跳脫。
+String _psQuote(String value) =>
+    "'${value.replaceAllMapped(_psSingleQuotes, (m) => '${m[0]}${m[0]}')}'";
+
+/// 產生靜默安裝 [installerPath]、等它結束後再啟動 [appExePath] 的 PowerShell 腳本。
+///
+/// 安裝記錄寫到 [logPath]；`/LOG="..."` 的雙引號是給 Inno Setup 解析含空白路徑用的。
+String buildLauncherScript({
+  required String installerPath,
+  required String logPath,
+  required String appExePath,
+}) {
+  final args = [
+    '/SILENT',
+    '/SUPPRESSMSGBOXES',
+    '/NORESTART',
+    '/NORESTARTAPPLICATIONS',
+    '/NOCANCEL',
+    '/LOG="$logPath"',
+  ].map(_psQuote).join(',');
+  return 'Start-Process -FilePath ${_psQuote(installerPath)} -ArgumentList $args -Wait\n'
+      'Start-Process -FilePath ${_psQuote(appExePath)}';
+}
+
+/// 啟動外部程式；簽名與 [Process.start] 相容，測試以替身取代。
+typedef ProcessStarter =
+    Future<Process> Function(
+      String executable,
+      List<String> arguments, {
+      ProcessStartMode mode,
+    });
+
+/// 以隱藏視窗、脫離本程序的 PowerShell 執行 [script]。
+///
+/// 直接以 detached 啟動 powershell.exe 實測會立刻結束、什麼都不做，所以改由 detached 的
+/// cmd.exe 轉手啟動；腳本走 `-EncodedCommand`（UTF-16LE base64），避開 cmd 與命令列的引號解析。
+Future<void> startLauncher(
+  String script, {
+  ProcessStarter start = Process.start,
+}) async {
+  final encoded = base64.encode(
+    Uint16List.fromList(script.codeUnits).buffer.asUint8List(),
+  );
+  await start('cmd.exe', [
+    '/c',
+    'powershell.exe',
+    '-NoProfile',
+    '-NonInteractive',
+    '-WindowStyle',
+    'Hidden',
+    '-EncodedCommand',
+    encoded,
+  ], mode: ProcessStartMode.detached);
+}
+
+/// advapi32 `RegGetValueW` 的原生簽名。
+typedef _RegGetValueNative =
+    Int32 Function(
+      IntPtr hkey,
+      Pointer<Utf16> subKey,
+      Pointer<Utf16> value,
+      Uint32 flags,
+      Pointer<Uint32> type,
+      Pointer<Void> data,
+      Pointer<Uint32> dataBytes,
+    );
+
+/// advapi32 `RegGetValueW` 的 Dart 簽名。
+typedef _RegGetValueDart =
+    int Function(
+      int hkey,
+      Pointer<Utf16> subKey,
+      Pointer<Utf16> value,
+      int flags,
+      Pointer<Uint32> type,
+      Pointer<Void> data,
+      Pointer<Uint32> dataBytes,
+    );
+
+/// 讀取 Inno Setup 解除安裝項目 `<appId>_is1` 的 `InstallLocation`（HKLM、64 位元檢視）。
+///
+/// 原樣回傳登錄檔字串（Inno 寫入時通常帶結尾 `\`）；非 Windows、讀不到或空字串時回 null。
+String? readInstallLocation(String appId) {
+  if (!Platform.isWindows) return null;
+  const hkeyLocalMachine = 0x80000002;
+  const rrfRtRegSz = 0x00000002;
+  const rrfSubkeyWow6464Key = 0x00010000;
+  final subKey =
+      'SOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\${appId}_is1'
+          .toNativeUtf16();
+  final valueName = 'InstallLocation'.toNativeUtf16();
+  final dataBytes = calloc<Uint32>();
+  Pointer<Uint16> data = nullptr;
+  try {
+    final regGetValue = DynamicLibrary.open(
+      'advapi32.dll',
+    ).lookupFunction<_RegGetValueNative, _RegGetValueDart>('RegGetValueW');
+    int read(Pointer<Void> buffer) => regGetValue(
+      hkeyLocalMachine,
+      subKey,
+      valueName,
+      rrfRtRegSz | rrfSubkeyWow6464Key,
+      nullptr,
+      buffer,
+      dataBytes,
+    );
+    var status = read(nullptr);
+    if (status != 0) {
+      _installLog.info('install location not found status=$status');
+      return null;
+    }
+    data = calloc<Uint16>(dataBytes.value ~/ 2 + 1);
+    status = read(data.cast());
+    if (status != 0) {
+      _installLog.warning('install location read failed status=$status');
+      return null;
+    }
+    final value = data.cast<Utf16>().toDartString();
+    return value.isEmpty ? null : value;
+  } on Object catch (e, st) {
+    _installLog.warning('install location lookup failed', e, st);
+    return null;
+  } finally {
+    calloc
+      ..free(subKey)
+      ..free(valueName)
+      ..free(dataBytes);
+    if (data != nullptr) calloc.free(data);
+  }
+}
