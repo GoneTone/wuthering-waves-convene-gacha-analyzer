@@ -1,10 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
-/// SnackBar 的「訊息＋動作按鈕」共用排版：放得下就同一行（文字靠左、按鈕靠右並垂直置中），
-/// 放不下時按鈕換到下一行靠右、訊息仍靠左；按鈕文字可換行，不會像 [SnackBarAction] 在窄螢幕溢出。
+/// SnackBar 風格的「訊息＋動作按鈕」共用排版（SnackBar 與底部更新狀態列共用）：放得下就同一行
+/// （文字靠左、按鈕靠右並垂直置中），放不下時按鈕換到下一行靠右、訊息仍靠左；按鈕文字可換行，
+/// 不會像 [SnackBarAction] 在窄螢幕溢出。
+///
+/// 按鈕只呼叫 [onPressed]；放在 SnackBar 裡時，要不要收起 SnackBar 由呼叫端決定。
 class SnackBarActionContent extends StatelessWidget {
-  /// 建立排版；[onPressed] 會在 SnackBar 收起後呼叫。
+  /// 建立排版；按下按鈕時呼叫 [onPressed]。
   const SnackBarActionContent({
     super.key,
     required this.message,
@@ -24,7 +27,6 @@ class SnackBarActionContent extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final messenger = ScaffoldMessenger.of(context);
     return _MessageActionLayout(
       textDirection: Directionality.of(context),
       children: [
@@ -35,10 +37,7 @@ class SnackBarActionContent extends StatelessWidget {
                 theme.snackBarTheme.actionTextColor ??
                 theme.colorScheme.inversePrimary,
           ),
-          onPressed: () {
-            messenger.hideCurrentSnackBar(reason: SnackBarClosedReason.action);
-            onPressed();
-          },
+          onPressed: onPressed,
           child: Text(actionLabel, textAlign: TextAlign.end),
         ),
       ],

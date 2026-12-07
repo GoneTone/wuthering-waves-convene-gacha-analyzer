@@ -200,6 +200,74 @@ void main() {
     expect(c.read(windowsUpdateProgressProvider), isNull);
   });
 
+  group('tag', () {
+    /// 回傳完整安裝檔的下載替身。
+    MockClient ok() => MockClient.streaming(
+      (_, _) async => http.StreamedResponse(
+        Stream.value(body),
+        200,
+        contentLength: body.length,
+      ),
+    );
+
+    /// 記錄每次階段變化時的 (階段, tag)。
+    List<(UpdateDownloadPhase, String?)> track(ProviderContainer c) {
+      final n = c.read(windowsUpdateProvider.notifier);
+      final seen = <(UpdateDownloadPhase, String?)>[];
+      c.listen(windowsUpdateProvider, (_, p) => seen.add((p, n.tag)));
+      return seen;
+    }
+
+    test('follows the release from download to supersede', () async {
+      final c = container(client: ok());
+      final seen = track(c);
+      final n = c.read(windowsUpdateProvider.notifier);
+      expect(n.tag, isNull);
+      await n.start(release('1.13.0', sha: digest));
+      await n.cleanup(keep: release('1.14.0', sha: digest));
+      expect(seen, [
+        (UpdateDownloadPhase.downloading, 'v1.13.0'),
+        (UpdateDownloadPhase.downloaded, 'v1.13.0'),
+        (UpdateDownloadPhase.idle, null),
+      ]);
+    });
+
+    test('is cleared when the download fails', () async {
+      final c = container(
+        client: MockClient.streaming(
+          (_, _) async => http.StreamedResponse(Stream.value(body), 404),
+        ),
+      );
+      final seen = track(c);
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.start(release('1.13.0', sha: digest));
+      expect(seen.first, (UpdateDownloadPhase.downloading, 'v1.13.0'));
+      expect(n.tag, isNull);
+    });
+
+    test('is set by adoptExisting', () async {
+      installer('1.13.0').writeAsBytesSync(body);
+      final c = container();
+      final seen = track(c);
+      await c
+          .read(windowsUpdateProvider.notifier)
+          .adoptExisting(release('1.13.0', sha: digest));
+      expect(seen, [(UpdateDownloadPhase.downloaded, 'v1.13.0')]);
+    });
+
+    test('a new download after a failed install shows the new tag', () async {
+      installer('1.13.0').writeAsBytesSync(body);
+      final c = container(client: ok(), location: null);
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.adoptExisting(release('1.13.0', sha: digest));
+      await n.install();
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.failed);
+      final seen = track(c);
+      await n.start(release('1.14.0', sha: digest));
+      expect(seen.first, (UpdateDownloadPhase.downloading, 'v1.14.0'));
+    });
+  });
+
   test(
     'adoptExisting picks up a verified file and logs the previous install.log',
     () async {

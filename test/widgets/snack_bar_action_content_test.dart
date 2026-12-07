@@ -116,7 +116,8 @@ void main() {
     expect(button.right, lessThanOrEqualTo(bar.right + 0.5));
   });
 
-  testWidgets('tap hides the snackbar then calls onPressed', (tester) async {
+  testWidgets('tap only calls onPressed; closing a snackbar is the caller\'s '
+      'job', (tester) async {
     var pressed = 0;
     await _pump(
       tester,
@@ -128,6 +129,7 @@ void main() {
     await tester.tap(find.text('go'));
     await tester.pumpAndSettle();
     expect(pressed, 1);
-    expect(find.byType(SnackBarActionContent), findsNothing);
+    // 底部狀態列也用這個排版，按鈕不能去關掉別處的 SnackBar。
+    expect(find.byType(SnackBarActionContent), findsOneWidget);
   });
 }

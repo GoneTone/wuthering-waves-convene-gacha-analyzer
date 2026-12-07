@@ -25,10 +25,10 @@ import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/new_versi
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/gacha_type_icons.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/last_updated_label.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/snack_bar_action_content.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/widgets/update_download_progress.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/team_links_bar.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/uid_indicator.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/update_progress_dialog.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/widgets/update_status_bar.dart';
 
 /// 本 App 的 Google Play 商店頁。
 final _playStoreUri = Uri.parse(
@@ -62,12 +62,6 @@ class _AppShellState extends ConsumerState<AppShell> {
 
   /// 新版本通知 dialog 是否已開啟。
   bool _releaseDialogOpen = false;
-
-  /// 「正在下載新版本」的 SnackBar；離開下載中時只關掉它，不動其他提示。
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _downloadingBar;
-
-  /// 「新版本已下載完成」的常駐 SnackBar；離開已下載時關掉，不留下按了也無效的按鈕。
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _downloadedBar;
 
   /// 用來在返回鍵時關閉抽屜。
   final _scaffoldKey = GlobalKey<ScaffoldState>();
@@ -177,58 +171,33 @@ class _AppShellState extends ConsumerState<AppShell> {
 
     final l = AppLocalizations.of(context)!;
     final android = ref.read(isAndroidProvider);
+    // 下載中／已下載由內容欄底部的 UpdateStatusBar 顯示，這裡只處理幾秒就消失的失敗提示。
     // 直接聽平台的 notifier：彙整用的 updateDownloadPhaseProvider 會吞掉 failed → failed，
     // 重按「更新」時就看不到失敗提示。
     ref.listen<UpdateDownloadPhase>(
       android ? playUpdateDownloadProvider : windowsUpdateProvider,
       (prev, next) {
-        // 下載在背景進行，沒有這條提示的話，從確認視窗回來後畫面像是什麼都沒發生。
-        if (next == UpdateDownloadPhase.downloading) {
-          _downloadingBar ??= ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: UpdateDownloadProgressBar(), persist: true),
-          )..closed.whenComplete(() => _downloadingBar = null);
-          return;
-        }
-        _downloadingBar?.close();
-        if (next != UpdateDownloadPhase.downloaded) _downloadedBar?.close();
-        if (next == UpdateDownloadPhase.failed) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              persist: false,
-              content: SnackBarActionContent(
-                message: android
-                    ? l.updateInAppUnavailable
-                    : l.updateInAppUnavailableWindows,
-                actionLabel: android
-                    ? l.updateOpenPlayStore
-                    : l.updateOpenGitHub,
-                onPressed: () => openExternalUrl(
-                  android ? _playStoreUri : _githubLatestReleaseUri,
-                ),
-              ),
-            ),
-          );
-          return;
-        }
-        if (next != UpdateDownloadPhase.downloaded) return;
-        final bar = ScaffoldMessenger.of(context).showSnackBar(
+        if (next != UpdateDownloadPhase.failed) return;
+        final messenger = ScaffoldMessenger.of(context);
+        messenger.showSnackBar(
           SnackBar(
-            persist: true,
+            persist: false,
             content: SnackBarActionContent(
-              message: l.updateDownloadedMessage,
-              actionLabel: android
-                  ? l.updateRestartAction
-                  : l.updateInstallRestartAction,
-              onPressed: () => android
-                  ? ref.read(playUpdateDownloadProvider.notifier).install()
-                  : ref.read(windowsUpdateProvider.notifier).install(),
+              message: android
+                  ? l.updateInAppUnavailable
+                  : l.updateInAppUnavailableWindows,
+              actionLabel: android ? l.updateOpenPlayStore : l.updateOpenGitHub,
+              onPressed: () {
+                messenger.hideCurrentSnackBar(
+                  reason: SnackBarClosedReason.action,
+                );
+                openExternalUrl(
+                  android ? _playStoreUri : _githubLatestReleaseUri,
+                );
+              },
             ),
           ),
         );
-        _downloadedBar = bar;
-        bar.closed.whenComplete(() {
-          if (_downloadedBar == bar) _downloadedBar = null;
-        });
       },
     );
 
@@ -408,7 +377,17 @@ class _AppShellState extends ConsumerState<AppShell> {
               ),
               const VerticalDivider(thickness: 1, width: 1),
             ],
-            Expanded(child: widget.child),
+            // 更新狀態列佔版面高度（內容區跟著變矮）、寬度與內容區相同，不蓋到側欄；
+            // 手機排版開著鍵盤時跟頁尾一樣先收起，把高度留給輸入框。
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: widget.child),
+                  if (!(compact && keyboardOpen)) const UpdateStatusBar(),
+                ],
+              ),
+            ),
           ],
         ),
       ),

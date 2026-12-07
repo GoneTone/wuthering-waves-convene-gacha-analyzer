@@ -32,8 +32,14 @@ class _Download extends PlayUpdateDownloadNotifier {
   @override
   UpdateDownloadPhase build() => initial;
 
+  /// 最後一次 start 收到的 tag。
+  String? startedTag;
+
   @override
-  Future<void> start() async => starts++;
+  Future<void> start({String? tag}) async {
+    starts++;
+    startedTag = tag;
+  }
 
   @override
   Future<void> install() async => installs++;
@@ -141,6 +147,7 @@ void main() {
     await tester.tap(find.text('Update'));
     await tester.pumpAndSettle();
     expect(d.starts, 1);
+    expect(d.startedTag, 'v1.2.0');
     expect(find.byType(NewVersionDialog), findsNothing);
     expect(tester.takeException(), isNull);
   });

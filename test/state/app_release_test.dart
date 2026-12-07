@@ -530,6 +530,7 @@ void main() {
         container.read(playUpdateDownloadProvider),
         UpdateDownloadPhase.downloaded,
       );
+      expect(container.read(playUpdateDownloadProvider.notifier).tag, 'v1.9.0');
       expect(container.read(appReleaseProvider), isA<ReleaseIdle>());
       expect(
         logs,
@@ -559,6 +560,10 @@ void main() {
         expect(
           container.read(playUpdateDownloadProvider),
           UpdateDownloadPhase.downloading,
+        );
+        expect(
+          container.read(playUpdateDownloadProvider.notifier).tag,
+          'v1.9.0',
         );
         expect(container.read(appReleaseProvider), isA<ReleaseIdle>());
 

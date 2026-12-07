@@ -100,6 +100,14 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
   /// 已下載（或沿用）安裝檔對應的 release；[install] 以它的 digest 重驗。
   AppRelease? _release;
 
+  /// 正在下載安裝檔的 release；下載結束（成功或失敗）後清掉。
+  AppRelease? _downloading;
+
+  /// 下載中／已下載安裝檔的版本 tag（例如 `v1.11.0`）；沒有時為 null。
+  ///
+  /// 一律在改變階段前設定，聽階段變化的畫面讀到的就是新版本。
+  String? get tag => (_downloading ?? _release)?.tagName;
+
   /// [install] 是否已在進行；避免連按兩次啟動兩個安裝程式。
   bool _installing = false;
 
@@ -133,6 +141,7 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
       state = UpdateDownloadPhase.failed;
       return;
     }
+    _downloading = release;
     state = UpdateDownloadPhase.downloading;
     final progress = ref.read(windowsUpdateProgressProvider.notifier)
       ..set(null);
@@ -159,6 +168,7 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
       );
       state = UpdateDownloadPhase.failed;
     } finally {
+      _downloading = null;
       progress.set(null);
     }
   }

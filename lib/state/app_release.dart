@@ -197,8 +197,8 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
     final download = ref.read(playUpdateDownloadProvider.notifier);
     final wasDownloaded =
         ref.read(playUpdateDownloadProvider) == UpdateDownloadPhase.downloaded;
-    download.syncWithPlay(info);
-    // 剛同步成已下載時，常駐的「重新啟動」SnackBar 就是提示，不再多跳一個 dialog。
+    download.syncWithPlay(info, tag: tag);
+    // 剛同步成已下載時，底部狀態列的「重新啟動」就是提示，不再多跳一個 dialog。
     if (info.downloaded && !wasDownloaded) {
       log.info('play update already downloaded, showing restart prompt');
       state = const ReleaseIdle();

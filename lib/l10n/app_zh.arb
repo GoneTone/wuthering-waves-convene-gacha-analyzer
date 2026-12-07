@@ -734,18 +734,28 @@
   "updateNotesUnavailable": "目前無法取得更新內容，詳情請見 Google Play。",
   "updateDownloadingMessage": "正在下載新版本...",
   "@updateDownloadingMessage": {
-    "description": "SnackBar text while the new version downloads in the background (Android: Google Play in-app update; Windows: installer), shown with percentage and size"
+    "description": "Bottom status bar text while the new version downloads in the background, used when its version is unknown (Android: Google Play in-app update; Windows: installer); shown with percentage and size"
   },
   "updateDownloadedMessage": "新版本已下載完成",
   "@updateDownloadedMessage": {
-    "description": "Persistent SnackBar text once the new version is downloaded (Android: Google Play in-app update; Windows: installer)"
+    "description": "Bottom status bar text once the new version is downloaded, used when its version is unknown (Android: Google Play in-app update; Windows: installer)"
+  },
+  "updateDownloadingVersionMessage": "正在下載新版本 {version}...",
+  "@updateDownloadingVersionMessage": {
+    "description": "Bottom status bar text while the new version downloads in the background (Android: Google Play in-app update; Windows: installer), shown with percentage and size; {version} is the release tag such as v1.11.0",
+    "placeholders": { "version": { "type": "String" } }
+  },
+  "updateDownloadedVersionMessage": "新版本 {version} 已下載完成",
+  "@updateDownloadedVersionMessage": {
+    "description": "Bottom status bar text once the new version is downloaded, shown next to the restart (Android) or install-and-restart (Windows) button; {version} is the release tag such as v1.11.0",
+    "placeholders": { "version": { "type": "String" } }
   },
   "updateRestartAction": "重新啟動",
   "updateInAppUnavailable": "目前無法在 App 內更新，請到 Google Play 更新。",
   "updateOpenPlayStore": "前往 Google Play",
   "updateInstallRestartAction": "安裝並重新啟動",
   "@updateInstallRestartAction": {
-    "description": "Windows SnackBar action after the installer is downloaded: runs the installer silently and reopens the app"
+    "description": "Windows bottom status bar action after the installer is downloaded: runs the installer silently and reopens the app"
   },
   "updateInAppUnavailableWindows": "目前無法在軟體內更新，請到 GitHub 下載新版本。",
   "@updateInAppUnavailableWindows": {

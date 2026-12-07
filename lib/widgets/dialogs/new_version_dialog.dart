@@ -83,13 +83,15 @@ class NewVersionDialog extends ConsumerWidget {
           icon: Icon(inApp ? Icons.system_update_alt : Icons.download),
           label: Text(inApp ? l.updateButtonUpdate : l.updateButtonDownload),
           onPressed: () async {
-            // 已下載完卻沒裝（提示被滑掉或安裝失敗）時，直接重試安裝。
+            // 已下載完卻沒裝（安裝失敗等）時，直接重試安裝。
             final downloaded =
                 ref.read(updateDownloadPhaseProvider) ==
                 UpdateDownloadPhase.downloaded;
             if (isAndroid) {
               final download = ref.read(playUpdateDownloadProvider.notifier);
-              unawaited(downloaded ? download.install() : download.start());
+              unawaited(
+                downloaded ? download.install() : download.start(tag: playTag),
+              );
             } else if (inAppInstall) {
               final download = ref.read(windowsUpdateProvider.notifier);
               unawaited(
