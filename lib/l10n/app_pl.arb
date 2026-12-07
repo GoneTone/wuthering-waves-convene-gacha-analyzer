@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Nie można teraz zaktualizować w aplikacji. Pobierz nową wersję z GitHuba.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "Otwórz GitHub",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Pomiń tę wersję",
   "updateButtonLater": "Później",
