@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "現在ツール内でアップデートできません。GitHub から新しいバージョンをダウンロードしてください。",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "GitHub を開く",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "このバージョンをスキップ",
   "updateButtonLater": "後で",
