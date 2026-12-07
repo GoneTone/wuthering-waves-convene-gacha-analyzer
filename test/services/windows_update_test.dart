@@ -10,9 +10,6 @@ import 'package:http/testing.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/app_release_checker.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/windows_update.dart';
 
-/// 不做任何事的 [Process] 替身。
-class _FakeProcess extends Fake implements Process {}
-
 void main() {
   late Directory dir;
   final body = List<int>.generate(307200, (i) => i % 251);
@@ -261,44 +258,25 @@ void main() {
   );
 
   test(
-    'startLauncher runs hidden powershell through detached cmd by full System32 paths',
+    'startLauncher starts hidden powershell directly by full System32 path without cmd',
     () async {
       late String executable;
-      late List<String> arguments;
-      late ProcessStartMode startMode;
-      String? cwd;
+      late String arguments;
+      late String cwd;
       await startLauncher(
         'SCRIPT',
-        start:
-            (
-              exe,
-              args, {
-              workingDirectory,
-              mode = ProcessStartMode.normal,
-            }) async {
-              executable = exe;
-              arguments = args;
-              cwd = workingDirectory;
-              startMode = mode;
-              return _FakeProcess();
-            },
+        launch: (exe, args, workingDirectory) {
+          executable = exe;
+          arguments = args;
+          cwd = workingDirectory;
+        },
       );
       // 用完整路徑並以 System32 為工作目錄，避免工作目錄內的同名 exe 劫持。
-      expect(executable, endsWith(r'\System32\cmd.exe'));
       expect(cwd, endsWith(r'\System32'));
-      expect(executable, '$cwd\\cmd.exe');
-      expect(startMode, ProcessStartMode.detached);
-      expect(
-        arguments,
-        containsAllInOrder([
-          '/c',
-          '$cwd\\WindowsPowerShell\\v1.0\\powershell.exe',
-          '-WindowStyle',
-          'Hidden',
-          '-EncodedCommand',
-        ]),
-      );
-      final bytes = base64.decode(arguments.last);
+      expect(executable, '$cwd\\WindowsPowerShell\\v1.0\\powershell.exe');
+      expect(executable, isNot(contains('cmd.exe')));
+      expect(arguments, contains('-WindowStyle Hidden -EncodedCommand '));
+      final bytes = base64.decode(arguments.split(' ').last);
       expect(
         String.fromCharCodes(Uint8List.fromList(bytes).buffer.asUint16List()),
         'SCRIPT',

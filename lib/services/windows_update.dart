@@ -199,44 +199,149 @@ String buildLauncherScript({
   return '$install\n$relaunch';
 }
 
-/// 啟動外部程式；簽名與 [Process.start] 相容，測試以替身取代。
-typedef ProcessStarter =
-    Future<Process> Function(
-      String executable,
-      List<String> arguments, {
-      String? workingDirectory,
-      ProcessStartMode mode,
-    });
+/// 不開主控台視窗、脫離本程序啟動 [exePath]，命令列參數為 [arguments]，工作目錄為 [workingDirectory]。
+///
+/// 啟動失敗時拋例外；測試以替身取代。
+typedef HiddenProcessLauncher =
+    void Function(String exePath, String arguments, String workingDirectory);
 
 /// 以隱藏視窗、脫離本程序的 PowerShell 執行 [script]。
 ///
-/// 直接以 detached 啟動 powershell.exe 實測會立刻結束、什麼都不做，所以改由 detached 的
-/// cmd.exe 轉手啟動；腳本走 `-EncodedCommand`（UTF-16LE base64），避開 cmd 與命令列的引號解析。
-/// 兩者都用 System32 下的完整路徑並以 System32 為工作目錄，免得被工作目錄裡的同名 exe 劫持。
+/// 經 cmd.exe 轉手會讓 PowerShell 在套用 `-WindowStyle Hidden` 前先閃出主控台視窗，所以由 [launch]
+/// 直接以不開視窗的方式啟動 powershell.exe；腳本走 `-EncodedCommand`（UTF-16LE base64），避開命令列引號解析。
+/// 以 System32 下的完整路徑並以 System32 為工作目錄，免得被工作目錄裡的同名 exe 劫持。
 Future<void> startLauncher(
   String script, {
-  ProcessStarter start = Process.start,
+  HiddenProcessLauncher launch = _createHiddenProcess,
 }) async {
   final system32 =
       '${Platform.environment['SystemRoot'] ?? r'C:\Windows'}\\System32';
   final encoded = base64.encode(
     Uint16List.fromList(script.codeUnits).buffer.asUint8List(),
   );
-  await start(
-    '$system32\\cmd.exe',
-    [
-      '/c',
-      '$system32\\WindowsPowerShell\\v1.0\\powershell.exe',
-      '-NoProfile',
-      '-NonInteractive',
-      '-WindowStyle',
-      'Hidden',
-      '-EncodedCommand',
-      encoded,
-    ],
-    workingDirectory: system32,
-    mode: ProcessStartMode.detached,
+  launch(
+    '$system32\\WindowsPowerShell\\v1.0\\powershell.exe',
+    '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand $encoded',
+    system32,
   );
+}
+
+/// kernel32 `CreateProcessW` 的原生簽名。
+typedef _CreateProcessNative =
+    Int32 Function(
+      Pointer<Utf16> applicationName,
+      Pointer<Utf16> commandLine,
+      Pointer<Void> processAttributes,
+      Pointer<Void> threadAttributes,
+      Int32 inheritHandles,
+      Uint32 creationFlags,
+      Pointer<Void> environment,
+      Pointer<Utf16> currentDirectory,
+      Pointer<Void> startupInfo,
+      Pointer<IntPtr> processInformation,
+    );
+
+/// kernel32 `CreateProcessW` 的 Dart 簽名。
+typedef _CreateProcessDart =
+    int Function(
+      Pointer<Utf16> applicationName,
+      Pointer<Utf16> commandLine,
+      Pointer<Void> processAttributes,
+      Pointer<Void> threadAttributes,
+      int inheritHandles,
+      int creationFlags,
+      Pointer<Void> environment,
+      Pointer<Utf16> currentDirectory,
+      Pointer<Void> startupInfo,
+      Pointer<IntPtr> processInformation,
+    );
+
+/// [HiddenProcessLauncher] 的預設實作：以 kernel32 `CreateProcessW` 加 `CREATE_NO_WINDOW` 啟動。
+///
+/// 給子程序一個看不見的主控台（DETACHED_PROCESS 則完全沒有主控台，PowerShell 會自己開一個可見的）。
+/// 先帶 `CREATE_BREAKAWAY_FROM_JOB` 脫離 App 所在的 job，免得 App 結束時被一起關掉；
+/// job 不允許脫離（ERROR_ACCESS_DENIED）時不帶該旗標再試一次。失敗拋 [ProcessException]。
+void _createHiddenProcess(
+  String exePath,
+  String arguments,
+  String workingDirectory,
+) {
+  const createNoWindow = 0x08000000;
+  const createUnicodeEnvironment = 0x00000400;
+  const createBreakawayFromJob = 0x01000000;
+  const errorAccessDenied = 5;
+  // Flutter Windows 只有 64 位元：STARTUPINFOW 為 104 bytes、PROCESS_INFORMATION 為 3 個 IntPtr
+  // （hProcess、hThread、pid＋tid），全部清零只填 cb。
+  const startupInfoBytes = 104;
+  final kernel32 = DynamicLibrary.open('kernel32.dll');
+  // isLeaf 讓呼叫之間不切換 VM 狀態，GetLastError 才不會被 VM 內部的系統呼叫蓋掉。
+  final createProcess = kernel32
+      .lookupFunction<_CreateProcessNative, _CreateProcessDart>(
+        'CreateProcessW',
+        isLeaf: true,
+      );
+  final getLastError = kernel32
+      .lookupFunction<Uint32 Function(), int Function()>(
+        'GetLastError',
+        isLeaf: true,
+      );
+  final closeHandle = kernel32
+      .lookupFunction<Int32 Function(IntPtr), int Function(int)>('CloseHandle');
+  final application = exePath.toNativeUtf16();
+  final commandLine = '"$exePath" $arguments'.toNativeUtf16();
+  final directory = workingDirectory.toNativeUtf16();
+  final startupInfo = calloc<Uint8>(startupInfoBytes);
+  final processInfo = calloc<IntPtr>(3);
+  try {
+    startupInfo.cast<Uint32>().value = startupInfoBytes;
+
+    /// 以 [flags] 呼叫 `CreateProcessW`；成功回 0，失敗回 GetLastError。
+    int create(int flags) {
+      final ok = createProcess(
+        application,
+        commandLine,
+        nullptr,
+        nullptr,
+        0,
+        flags,
+        nullptr,
+        directory,
+        startupInfo.cast(),
+        processInfo,
+      );
+      return ok != 0 ? 0 : getLastError();
+    }
+
+    const baseFlags = createNoWindow | createUnicodeEnvironment;
+    var breakaway = true;
+    var error = create(baseFlags | createBreakawayFromJob);
+    if (error == errorAccessDenied) {
+      _installLog.info('launcher job breakaway denied, retrying without it');
+      breakaway = false;
+      error = create(baseFlags);
+    }
+    if (error != 0) {
+      throw ProcessException(
+        exePath,
+        const [],
+        'CreateProcessW failed error=$error breakaway=$breakaway',
+        error,
+      );
+    }
+    closeHandle(processInfo[0]);
+    closeHandle(processInfo[1]);
+    _installLog.info(
+      'launcher process created pid=${processInfo.cast<Uint32>()[4]} '
+      'breakaway=$breakaway',
+    );
+  } finally {
+    calloc
+      ..free(application)
+      ..free(commandLine)
+      ..free(directory)
+      ..free(startupInfo)
+      ..free(processInfo);
+  }
 }
 
 /// advapi32 `RegGetValueW` 的原生簽名。

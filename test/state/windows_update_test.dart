@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -11,9 +12,11 @@ import 'package:logging/logging.dart';
 
 import 'package:wuthering_waves_convene_gacha_analyzer/data/windows_installer.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/app_release_checker.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/services/log_service.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/play_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/log_service.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/windows_update.dart';
@@ -28,6 +31,18 @@ class _Repo extends GachaRepository {
 
   @override
   GachaState build() => GachaState(progress: initial, isBootstrapping: false);
+}
+
+/// 只記錄 flush 呼叫的 [LogService] 替身。
+class _FlushLog extends Fake implements LogService {
+  /// 建立替身；每次 flush 都呼叫 [onFlush]。
+  _FlushLog(this.onFlush);
+
+  /// flush 時的回呼。
+  final void Function() onFlush;
+
+  @override
+  Future<void> flush() async => onFlush();
 }
 
 /// 測試用的安裝位置（與 Inno 寫入登錄檔相同，帶結尾 `\`）。
@@ -566,5 +581,57 @@ void main() {
       isFalse,
     );
     expect(reads, 0);
+  });
+  group('appExitProvider default', () {
+    /// 依序記錄隱藏視窗與 flush log 的呼叫。
+    late List<String> steps;
+
+    /// 測試 binding 收到必須結束的請求時拋的錯誤，代表已走到結束 App 這一步。
+    final exitRequested = throwsA(
+      isA<FlutterError>().having(
+        (e) => e.message,
+        'message',
+        contains('application exit request'),
+      ),
+    );
+
+    setUp(() {
+      steps = [];
+      TestWidgetsFlutterBinding.ensureInitialized();
+    });
+
+    /// 只替換隱藏視窗與 log，保留預設 [appExitProvider] 的容器。
+    ProviderContainer exitContainer(void Function() hide) {
+      final c = ProviderContainer(
+        overrides: [
+          windowHiderProvider.overrideWithValue(hide),
+          logServiceProvider.overrideWithValue(
+            _FlushLog(() => steps.add('flush')),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('hides the window before flushing the log and exiting', () async {
+      await expectLater(
+        exitContainer(() => steps.add('hide')).read(appExitProvider)(),
+        exitRequested,
+      );
+      expect(steps, ['hide', 'flush']);
+    });
+
+    test('a failing hide is logged and the app still exits', () async {
+      final logs = _collectLogs();
+      await expectLater(
+        exitContainer(
+          () => throw StateError('no window'),
+        ).read(appExitProvider)(),
+        exitRequested,
+      );
+      expect(steps, ['flush']);
+      expect(logs, contains('WARNING window hide before exit failed'));
+    });
   });
 }

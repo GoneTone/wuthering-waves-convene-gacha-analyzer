@@ -10,6 +10,7 @@ import 'package:logging/logging.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'package:wuthering_waves_convene_gacha_analyzer/data/windows_installer.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/services/window_state_keeper.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/windows_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
@@ -46,11 +47,23 @@ final launcherStarterProvider = Provider<Future<void> Function(String script)>(
   (ref) => startLauncher,
 );
 
-/// 先把 App log 寫進磁碟，再走正常關閉流程結束 App；測試 override。
+/// 隱藏 App 主視窗；測試 override。
+final windowHiderProvider = Provider<void Function()>(
+  (ref) =>
+      () => WindowStateKeeper.mainWindow?.hide(),
+);
+
+/// 先隱藏視窗，再把 App log 寫進磁碟，最後走正常關閉流程結束 App；測試 override。
 ///
-/// flush 失敗只記 log 不擋關閉：啟動程式已在跑，App 不關的話安裝檔換不了檔案。
+/// 關閉收尾要一段時間，先藏起視窗免得使用者以為當機。隱藏或 flush 失敗都只記 log 不擋關閉：
+/// 啟動程式已在跑，App 不關的話安裝檔換不了檔案。
 final appExitProvider = Provider<Future<void> Function()>(
   (ref) => () async {
+    try {
+      ref.read(windowHiderProvider)();
+    } on Object catch (e, st) {
+      _installLog.warning('window hide before exit failed', e, st);
+    }
     try {
       await ref.read(logServiceProvider).flush();
     } on Object catch (e, st) {
