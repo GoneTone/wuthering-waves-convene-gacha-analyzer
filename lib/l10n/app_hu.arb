@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Az alkalmazáson belüli frissítés most nem lehetséges. Töltse le az új verziót a GitHubról.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "GitHub megnyitása",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Verzió kihagyása",
   "updateButtonLater": "Később",
