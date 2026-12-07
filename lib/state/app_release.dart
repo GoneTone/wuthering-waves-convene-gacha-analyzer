@@ -112,8 +112,7 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
       return;
     }
 
-    final eligible =
-        releases.isNotEmpty && ref.read(windowsInAppUpdateEligibleProvider);
+    final eligible = ref.read(windowsInAppUpdateEligibleProvider);
     final wasDownloaded =
         ref.read(windowsUpdateProvider) == UpdateDownloadPhase.downloaded;
     // 剛沿用成已下載時，常駐的「安裝並重新啟動」SnackBar 就是提示，不再多跳一個 dialog。
@@ -149,22 +148,25 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
     state = ReleaseAvailable(releases, inAppInstall: eligible);
   }
 
-  /// 依版本檢查結果整理 Windows `update` 資料夾，可軟體內更新時沿用已下載的最新版安裝檔。
+  /// 可軟體內更新時，沿用已下載的最新版安裝檔並整理 Windows `update` 資料夾。
   ///
-  /// 已是最新版時全部刪除；回傳是否沿用成功。I/O 失敗只記 log，不影響版本檢查。
+  /// 已是最新版時全部刪除；不可軟體內更新（debug 或沒有安裝紀錄）時不碰資料夾，避免動到已安裝版的檔案。
+  /// 回傳是否沿用成功。I/O 失敗只記 log，不影響版本檢查。
   Future<bool> _syncWindowsInstaller(
     List<AppRelease> releases, {
     required bool eligible,
   }) async {
+    if (!eligible) return false;
     final update = ref.read(windowsUpdateProvider.notifier);
     try {
       if (releases.isEmpty) {
         await update.cleanup();
         return false;
       }
-      if (!eligible) return false;
+      // 先沿用再清理：沿用時才會讀出上次安裝留下的 install.log，清理會把它刪掉。
+      final adopted = await update.adoptExisting(releases.first);
       await update.cleanup(keep: releases.first);
-      return await update.adoptExisting(releases.first);
+      return adopted;
     } on Object catch (e, st) {
       Logger('release.install').warning('update dir sync failed', e, st);
       return false;

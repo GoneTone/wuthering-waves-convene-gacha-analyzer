@@ -772,10 +772,71 @@ void main() {
       },
     );
 
+    test(
+      'windows: previous install.log is reported before the update folder is cleaned',
+      () async {
+        final container = _container(
+          currentVersion: '1.0.0',
+          client: github(),
+          releaseMode: true,
+          location: _location,
+        );
+        await container.read(settingsProvider.notifier).waitForLoad();
+        final logs = <String>[];
+        final sub = Logger.root.onRecord.listen(
+          (r) => logs.add('${r.level.name} ${r.message}'),
+        );
+        addTearDown(sub.cancel);
+        final installer = await _installerFile(container, '1.2.0');
+        installer.writeAsBytesSync(_installerBody);
+        final installLog = File(
+          '${installer.parent.path}${Platform.pathSeparator}install.log',
+        )..writeAsStringSync('Installation aborted by user');
+
+        await container.read(appReleaseProvider.notifier).check(manual: false);
+
+        expect(
+          logs.where(
+            (l) =>
+                l.startsWith('WARNING previous install did not complete') &&
+                l.contains('Installation aborted by user'),
+          ),
+          hasLength(1),
+        );
+        expect(installLog.existsSync(), isFalse);
+        expect(installer.existsSync(), isTrue);
+        expect(
+          container.read(windowsUpdateProvider),
+          UpdateDownloadPhase.downloaded,
+        );
+      },
+    );
+
+    test(
+      'windows: up to date in debug leaves the update folder alone',
+      () async {
+        final container = _container(
+          currentVersion: '1.2.0',
+          client: MockClient((_) async => _ok([])),
+          location: _location,
+        );
+        await container.read(settingsProvider.notifier).waitForLoad();
+        final file = await _installerFile(container, '1.2.0');
+        file.writeAsBytesSync(_installerBody);
+
+        await container.read(appReleaseProvider.notifier).check(manual: true);
+
+        expect(container.read(appReleaseProvider), isA<ReleaseUpToDate>());
+        expect(file.existsSync(), isTrue);
+      },
+    );
+
     test('windows: up to date removes leftover installers', () async {
       final container = _container(
         currentVersion: '1.2.0',
         client: MockClient((_) async => _ok([])),
+        releaseMode: true,
+        location: _location,
       );
       await container.read(settingsProvider.notifier).waitForLoad();
       final file = await _installerFile(container, '1.2.0');

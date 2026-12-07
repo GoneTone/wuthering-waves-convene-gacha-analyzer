@@ -343,6 +343,23 @@ void main() {
     },
   );
 
+  testWidgets('windows: downloaded snackbar fits a phone-width window '
+      '(de x1.3)', (tester) async {
+    final l = await pump(
+      tester,
+      const Size(320, 640),
+      locale: const Locale('de'),
+      textScale: 1.3,
+    );
+    windows.setPhase(UpdateDownloadPhase.downloaded);
+    await tester.pumpAndSettle();
+    expect(find.text(l.updateDownloadedMessage), findsOneWidget);
+    expect(find.text(l.updateInstallRestartAction), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.text(l.updateInstallRestartAction));
+    expect(windows.installs, 1);
+  });
+
   testWidgets('windows: downloading shows progress from the Windows notifier', (
     tester,
   ) async {
