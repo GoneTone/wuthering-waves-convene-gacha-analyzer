@@ -959,8 +959,12 @@
     "description": "Bottom status bar text while the new version downloads in the background, used when its version is unknown (Android: Google Play in-app update; Windows: installer); shown with percentage and size"
   },
   "updateDownloadedMessage": "Päivitys on ladattu",
+  "@updateDownloadedMessage": {
+    "description": "Bottom status bar text once the new version is downloaded, used when its version is unknown (Android: Google Play in-app update; Windows: installer)"
+  },
   "updateDownloadingVersionMessage": "Ladataan päivitystä {version}...",
   "@updateDownloadingVersionMessage": {
+    "description": "Bottom status bar text while the new version downloads in the background (Android: Google Play in-app update; Windows: installer), shown with percentage and size; {version} is the release tag such as v1.11.0",
     "placeholders": {
       "version": {
         "type": "String"
@@ -969,6 +973,7 @@
   },
   "updateDownloadedVersionMessage": "Päivitys {version} on ladattu",
   "@updateDownloadedVersionMessage": {
+    "description": "Bottom status bar text once the new version is downloaded, shown next to the restart (Android) or install-and-restart (Windows) button; {version} is the release tag such as v1.11.0",
     "placeholders": {
       "version": {
         "type": "String"
@@ -979,8 +984,17 @@
   "updateInAppUnavailable": "Sovelluksen sisäinen päivitys ei ole juuri nyt mahdollinen. Päivitä Google Playn kautta.",
   "updateOpenPlayStore": "Avaa Google Play",
   "updateInstallRestartAction": "Asenna ja käynnistä uudelleen",
+  "@updateInstallRestartAction": {
+    "description": "Windows bottom status bar action after the installer is downloaded: runs the installer silently and reopens the app"
+  },
   "updateInAppUnavailableWindows": "Sovelluksen sisäinen päivitys ei ole juuri nyt mahdollinen. Lataa uusi versio GitHubista.",
+  "@updateInAppUnavailableWindows": {
+    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+  },
   "updateOpenGitHub": "Avaa GitHub",
+  "@updateOpenGitHub": {
+    "description": "Windows SnackBar action that opens the latest GitHub release page"
+  },
   "updateButtonSkip": "Ohita tämä versio",
   "updateButtonLater": "Myöhemmin",
   "updateCheckButton": "Tarkista päivitykset",
