@@ -89,10 +89,32 @@ void main() {
       );
       final bar = tester.getRect(find.byType(SnackBarActionContent));
       expect(button.top, greaterThanOrEqualTo(text.bottom));
+      expect((text.left - bar.left).abs(), lessThan(2));
       expect((button.right - bar.right).abs(), lessThan(2));
       expect(tester.takeException(), isNull);
     },
   );
+
+  testWidgets('keeps a very long button label inside the bar', (tester) async {
+    await _pump(
+      tester,
+      size: const Size(320, 640),
+      textScale: 1.3,
+      message: 'Update',
+      actionLabel:
+          'Installieren und danach die Anwendung vollständig neu starten lassen',
+    );
+    final button = tester.getRect(
+      find.descendant(
+        of: find.byType(SnackBarActionContent),
+        matching: find.byType(TextButton),
+      ),
+    );
+    final bar = tester.getRect(find.byType(SnackBarActionContent));
+    expect(tester.takeException(), isNull);
+    expect(button.left, greaterThanOrEqualTo(bar.left - 0.5));
+    expect(button.right, lessThanOrEqualTo(bar.right + 0.5));
+  });
 
   testWidgets('tap hides the snackbar then calls onPressed', (tester) async {
     var pressed = 0;
