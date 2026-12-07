@@ -59,11 +59,13 @@ class InstallerDownloadInsecureUrl extends InstallerDownloadError {
 ///
 /// 任何失敗都會刪除 `.part` 並拋 [InstallerDownloadError]；沒有雜湊或不是 https 時不發請求。
 /// [onProgress] 的 `total` 為回應的 Content-Length，未提供時為 0。
+/// 等回應標頭或兩段資料之間超過 [inactivityTimeout] 沒有進度就視為斷線，避免卡在下載中。
 Future<File> downloadInstaller({
   required http.Client client,
   required InstallerAsset asset,
   required Directory dir,
   required void Function(({int bytes, int total})) onProgress,
+  Duration inactivityTimeout = const Duration(seconds: 30),
 }) async {
   final expected = asset.sha256;
   if (expected == null) {
@@ -81,7 +83,9 @@ Future<File> downloadInstaller({
   IOSink? out;
   try {
     await dir.create(recursive: true);
-    final response = await client.send(http.Request('GET', asset.url));
+    final response = await client
+        .send(http.Request('GET', asset.url))
+        .timeout(inactivityTimeout);
     if (response.statusCode != 200) {
       _log.warning(
         'installer download http error asset=${asset.name} status=${response.statusCode}',
@@ -96,7 +100,7 @@ Future<File> downloadInstaller({
     );
     out = part.openWrite();
     var bytes = 0;
-    await for (final chunk in response.stream) {
+    await for (final chunk in response.stream.timeout(inactivityTimeout)) {
       out.add(chunk);
       hasher.add(chunk);
       bytes += chunk.length;

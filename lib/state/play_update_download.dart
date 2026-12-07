@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
 
 import 'package:wuthering_waves_convene_gacha_analyzer/services/play_update.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download_phase.dart';
 
 /// 管理 Google Play 彈性更新的下載與安裝。
 class PlayUpdateDownloadNotifier extends Notifier<UpdateDownloadPhase> {

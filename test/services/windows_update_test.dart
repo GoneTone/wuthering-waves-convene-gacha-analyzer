@@ -107,6 +107,28 @@ void main() {
   );
 
   test(
+    'stalled stream times out, deletes the partial file and throws InstallerDownloadNetwork',
+    () async {
+      final stalled = StreamController<List<int>>();
+      addTearDown(stalled.close);
+      stalled.add([1, 2, 3]);
+      await expectLater(
+        downloadInstaller(
+          client: MockClient.streaming(
+            (_, _) async => http.StreamedResponse(stalled.stream, 200),
+          ),
+          asset: asset(digest: bodyDigest),
+          dir: dir,
+          onProgress: (_) {},
+          inactivityTimeout: const Duration(milliseconds: 50),
+        ),
+        throwsA(isA<InstallerDownloadNetwork>()),
+      );
+      expect(files(), isEmpty);
+    },
+  );
+
+  test(
     'non-200 throws InstallerDownloadHttp(status) and leaves no file',
     () async {
       await expectLater(

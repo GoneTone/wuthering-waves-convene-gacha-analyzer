@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'package:logging/logging.dart';
 
-import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download_phase.dart';
 
 /// Play 回報的更新資訊。
 class PlayUpdateInfo {
