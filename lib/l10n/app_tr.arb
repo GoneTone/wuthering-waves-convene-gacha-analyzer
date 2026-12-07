@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Şu anda uygulama içinden güncellenemiyor. Lütfen yeni sürümü GitHub'dan indirin.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "GitHub'ı aç",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Bu sürümü atla",
   "updateButtonLater": "Daha sonra",
