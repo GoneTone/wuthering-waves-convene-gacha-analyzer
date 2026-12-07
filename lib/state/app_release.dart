@@ -11,6 +11,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/play_update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/settings.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/windows_update.dart';
 
 export 'package:wuthering_waves_convene_gacha_analyzer/services/app_release_checker.dart'
     show AppRelease;
@@ -42,13 +43,20 @@ class ReleaseUpToDate extends ReleaseCheckState {
 class ReleaseAvailable extends ReleaseCheckState {
   /// 建立 [ReleaseAvailable]，[releases] 為所有比當前更新的版本（降序）；
   /// Android 時為不超過 [playTag] 的子集，可能為空。
-  const ReleaseAvailable(this.releases, {this.playTag});
+  const ReleaseAvailable(
+    this.releases, {
+    this.playTag,
+    this.inAppInstall = false,
+  });
 
   /// 比當前版本更新的版本列表（降序）；Android 取不到說明時可能為空。
   final List<AppRelease> releases;
 
   /// Android 由 Play 版本代碼換算出的 tag；Windows 為 null。
   final String? playTag;
+
+  /// Windows 是否提供軟體內下載安裝；Android 不使用。
+  final bool inAppInstall;
 }
 
 /// 版本檢查失敗。
@@ -104,6 +112,21 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
       return;
     }
 
+    final eligible =
+        releases.isNotEmpty && ref.read(windowsInAppUpdateEligibleProvider);
+    final wasDownloaded =
+        ref.read(windowsUpdateProvider) == UpdateDownloadPhase.downloaded;
+    // 剛沿用成已下載時，常駐的「安裝並重新啟動」SnackBar 就是提示，不再多跳一個 dialog。
+    if (await _syncWindowsInstaller(releases, eligible: eligible) &&
+        !wasDownloaded) {
+      Logger('release').info(
+        'release check: ${releases.first.tagName} already downloaded, '
+        'showing install prompt',
+      );
+      state = const ReleaseIdle();
+      return;
+    }
+
     if (releases.isEmpty) {
       Logger('release').info('release check: up-to-date');
       state = manual ? const ReleaseUpToDate() : const ReleaseIdle();
@@ -112,7 +135,7 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
 
     Logger('release').info(
       'release check: ${releases.length} newer release(s), '
-      'latest=${releases.first.tagName}',
+      'latest=${releases.first.tagName} inAppInstall=$eligible',
     );
 
     if (!manual) {
@@ -123,7 +146,29 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
       }
     }
 
-    state = ReleaseAvailable(releases);
+    state = ReleaseAvailable(releases, inAppInstall: eligible);
+  }
+
+  /// 依版本檢查結果整理 Windows `update` 資料夾，可軟體內更新時沿用已下載的最新版安裝檔。
+  ///
+  /// 已是最新版時全部刪除；回傳是否沿用成功。I/O 失敗只記 log，不影響版本檢查。
+  Future<bool> _syncWindowsInstaller(
+    List<AppRelease> releases, {
+    required bool eligible,
+  }) async {
+    final update = ref.read(windowsUpdateProvider.notifier);
+    try {
+      if (releases.isEmpty) {
+        await update.cleanup();
+        return false;
+      }
+      if (!eligible) return false;
+      await update.cleanup(keep: releases.first);
+      return await update.adoptExisting(releases.first);
+    } on Object catch (e, st) {
+      Logger('release.install').warning('update dir sync failed', e, st);
+      return false;
+    }
   }
 
   /// Android 檢查流程：由 Play 判斷有無新版，GitHub 僅提供更新說明。

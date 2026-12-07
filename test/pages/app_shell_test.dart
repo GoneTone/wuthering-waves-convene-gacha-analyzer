@@ -27,6 +27,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/play_update_downloa
 import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/review_prompt.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/settings.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/windows_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/app_theme.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/last_updated_label.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/team_links_bar.dart';
@@ -100,6 +101,18 @@ class _Download extends PlayUpdateDownloadNotifier {
   Future<void> install() async => installs++;
 }
 
+/// 可手動切換階段、記錄 install 呼叫的 Windows 下載替身。
+class _WindowsDownload extends WindowsUpdateNotifier {
+  /// install 被呼叫的次數。
+  int installs = 0;
+
+  /// 直接把狀態設為 [phase]。
+  void setPhase(UpdateDownloadPhase phase) => state = phase;
+
+  @override
+  Future<void> install() async => installs++;
+}
+
 /// 不跑同意流程、廣告維持關閉的廣告替身。
 class _Ads extends AdsController {
   @override
@@ -116,6 +129,7 @@ void main() {
   late _Repo repo;
   late ProviderContainer container;
   late _Download download;
+  late _WindowsDownload windows;
   late StreamController<UpdateDownloadProgress> progress;
   late _Prompt prompt;
 
@@ -140,6 +154,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     repo = _Repo();
     download = _Download();
+    windows = _WindowsDownload();
     progress = StreamController<UpdateDownloadProgress>.broadcast();
     addTearDown(progress.close);
     prompt = _Prompt();
@@ -150,6 +165,7 @@ void main() {
         appReleaseProvider.overrideWith(_Release.new),
         cloudSyncProvider.overrideWith(_Sync.new),
         playUpdateDownloadProvider.overrideWith(() => download),
+        windowsUpdateProvider.overrideWith(() => windows),
         playDownloadProgressProvider.overrideWith((ref) => progress.stream),
         reviewPromptProvider.overrideWithValue(prompt),
         if (android) ...[
@@ -227,7 +243,7 @@ void main() {
   testWidgets('downloaded update shows a persistent restart snackbar', (
     tester,
   ) async {
-    final l = await pump(tester, const Size(360, 800));
+    final l = await pump(tester, const Size(360, 800), android: true);
     expect(find.text(l.updateDownloadedMessage), findsNothing);
     download.setPhase(UpdateDownloadPhase.downloaded);
     await tester.pump();
@@ -283,6 +299,7 @@ void main() {
       final l = await pump(
         tester,
         const Size(320, 640),
+        android: true,
         locale: locale,
         textScale: scale,
       );
@@ -302,6 +319,79 @@ void main() {
         'https://play.google.com/store/apps/details?id=tw.reh.wuwa.gacha',
       ]);
       expect(find.text(l.updateInAppUnavailable), findsNothing);
+    });
+  }
+
+  testWidgets(
+    'windows: downloaded shows a persistent Install and restart snackbar',
+    (tester) async {
+      final l = await pump(tester, const Size(1280, 800));
+      windows.setPhase(UpdateDownloadPhase.downloaded);
+      await tester.pump();
+      await tester.pump(const Duration(minutes: 5));
+      expect(find.text(l.updateDownloadedMessage), findsOneWidget);
+      expect(find.text(l.updateRestartAction), findsNothing);
+      final bar = tester.widget<SnackBar>(find.byType(SnackBar));
+      expect(bar.persist, isTrue);
+      await tester.tap(find.text(l.updateInstallRestartAction));
+      expect(windows.installs, 1);
+      expect(download.installs, 0);
+    },
+  );
+
+  testWidgets('windows: downloading shows progress from the Windows notifier', (
+    tester,
+  ) async {
+    final l = await pump(tester, const Size(1280, 800));
+    windows.setPhase(UpdateDownloadPhase.downloading);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text(l.updateDownloadingMessage), findsOneWidget);
+    container.read(windowsUpdateProgressProvider.notifier).set((
+      bytes: 5 * 1024 * 1024,
+      total: 11 * 1024 * 1024,
+    ));
+    // Play 的進度不該出現在 Windows。
+    progress.add((bytes: 1, total: 11 * 1024 * 1024));
+    await tester.pump();
+    expect(find.text('45%'), findsOneWidget);
+    expect(find.text('5.0 MB / 11.0 MB'), findsOneWidget);
+
+    windows.setPhase(UpdateDownloadPhase.downloaded);
+    await tester.pumpAndSettle();
+    expect(find.text(l.updateDownloadingMessage), findsNothing);
+    expect(find.text(l.updateDownloadedMessage), findsOneWidget);
+  });
+
+  for (final (locale, scale) in const [
+    (Locale('zh'), 1.0),
+    (Locale('en'), 1.0),
+    (Locale('ja'), 1.0),
+    (Locale.fromSubtags(languageCode: 'zh', scriptCode: 'Hans'), 1.0),
+    (Locale('en'), 1.3),
+    (Locale('ja'), 1.3),
+    (Locale('de'), 1.3),
+  ]) {
+    testWidgets('windows: failure offers GitHub without overflow '
+        '($locale x$scale)', (tester) async {
+      final launcher = installFakeUrlLauncher();
+      final l = await pump(
+        tester,
+        const Size(320, 640),
+        locale: locale,
+        textScale: scale,
+      );
+      windows.setPhase(UpdateDownloadPhase.failed);
+      await tester.pumpAndSettle();
+      expect(find.text(l.updateInAppUnavailableWindows), findsOneWidget);
+      expect(find.text(l.updateInAppUnavailable), findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.tap(find.text(l.updateOpenGitHub));
+      await tester.pumpAndSettle();
+      expect(launcher.launched, [
+        'https://github.com/GoneTone/wuthering-waves-convene-gacha-analyzer/releases/latest',
+      ]);
+      expect(find.text(l.updateInAppUnavailableWindows), findsNothing);
     });
   }
 

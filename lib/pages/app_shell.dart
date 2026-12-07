@@ -7,6 +7,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_locali
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/app_info.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/data/app_repo.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/data/gacha_types.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/ads.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
@@ -16,6 +17,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/review_prompt.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/play_update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/windows_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/layout.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/tokens.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/app_link.dart';
@@ -31,6 +33,11 @@ import 'package:wuthering_waves_convene_gacha_analyzer/widgets/update_progress_d
 /// 本 App 的 Google Play 商店頁。
 final _playStoreUri = Uri.parse(
   'https://play.google.com/store/apps/details?id=tw.reh.wuwa.gacha',
+);
+
+/// GitHub 上最新版的 release 頁；Windows 無法在軟體內更新時的退路。
+final _githubLatestReleaseUri = Uri.parse(
+  '${AppRepo.githubUrl}/releases/latest',
 );
 
 /// 頂層 shell，包含 AppBar、側欄 rail（手機排版改為抽屜）、底部狀態列。
@@ -154,8 +161,11 @@ class _AppShellState extends ConsumerState<AppShell> {
         showDialog(
           context: context,
           barrierDismissible: false,
-          builder: (_) =>
-              NewVersionDialog(releases: next.releases, playTag: next.playTag),
+          builder: (_) => NewVersionDialog(
+            releases: next.releases,
+            playTag: next.playTag,
+            inAppInstall: next.inAppInstall,
+          ),
         ).whenComplete(() {
           _releaseDialogOpen = false;
         });
@@ -163,8 +173,8 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     final l = AppLocalizations.of(context)!;
-    ref.listen<UpdateDownloadPhase>(playUpdateDownloadProvider, (prev, next) {
-      // Play 在背景下載，沒有這條提示的話，從確認視窗回來後畫面像是什麼都沒發生。
+    ref.listen<UpdateDownloadPhase>(updateDownloadPhaseProvider, (prev, next) {
+      // 下載在背景進行，沒有這條提示的話，從確認視窗回來後畫面像是什麼都沒發生。
       if (next == UpdateDownloadPhase.downloading) {
         _downloadingBar ??= ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: UpdateDownloadProgressBar(), persist: true),
@@ -172,14 +182,19 @@ class _AppShellState extends ConsumerState<AppShell> {
         return;
       }
       _downloadingBar?.close();
+      final android = ref.read(isAndroidProvider);
       if (next == UpdateDownloadPhase.failed) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             persist: false,
             content: SnackBarActionContent(
-              message: l.updateInAppUnavailable,
-              actionLabel: l.updateOpenPlayStore,
-              onPressed: () => openExternalUrl(_playStoreUri),
+              message: android
+                  ? l.updateInAppUnavailable
+                  : l.updateInAppUnavailableWindows,
+              actionLabel: android ? l.updateOpenPlayStore : l.updateOpenGitHub,
+              onPressed: () => openExternalUrl(
+                android ? _playStoreUri : _githubLatestReleaseUri,
+              ),
             ),
           ),
         );
@@ -191,9 +206,12 @@ class _AppShellState extends ConsumerState<AppShell> {
           persist: true,
           content: SnackBarActionContent(
             message: l.updateDownloadedMessage,
-            actionLabel: l.updateRestartAction,
-            onPressed: () =>
-                ref.read(playUpdateDownloadProvider.notifier).install(),
+            actionLabel: android
+                ? l.updateRestartAction
+                : l.updateInstallRestartAction,
+            onPressed: () => android
+                ? ref.read(playUpdateDownloadProvider.notifier).install()
+                : ref.read(windowsUpdateProvider.notifier).install(),
           ),
         ),
       );

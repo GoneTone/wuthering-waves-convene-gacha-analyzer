@@ -740,6 +740,18 @@
   "updateRestartAction": "重新啟動",
   "updateInAppUnavailable": "目前無法在 App 內更新，請到 Google Play 更新。",
   "updateOpenPlayStore": "前往 Google Play",
+  "updateInstallRestartAction": "安裝並重新啟動",
+  "@updateInstallRestartAction": {
+    "description": "Windows SnackBar action after the installer is downloaded: runs the installer silently and reopens the app"
+  },
+  "updateInAppUnavailableWindows": "目前無法在軟體內更新，請到 GitHub 下載新版本。",
+  "@updateInAppUnavailableWindows": {
+    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+  },
+  "updateOpenGitHub": "前往 GitHub",
+  "@updateOpenGitHub": {
+    "description": "Windows SnackBar action that opens the latest GitHub release page"
+  },
   "updateButtonSkip": "跳過此版本",
   "updateButtonLater": "稍後再說",
   "updateCheckButton": "檢查更新",

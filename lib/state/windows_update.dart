@@ -22,12 +22,14 @@ final _downloadLog = Logger('release.download');
 final _installLog = Logger('release.install');
 
 /// 安裝檔與安裝記錄所在的 `<應用程式快取>/update` 資料夾（不存在時建立）。
+///
+/// 不自動重試：重試期間 `.future` 一直等待，啟動時的版本檢查會卡在檢查中幾十秒。
 final updateDirProvider = FutureProvider<Directory>((ref) async {
   final cache = await getApplicationCacheDirectory();
   return Directory(
     '${cache.path}${Platform.pathSeparator}update',
   ).create(recursive: true);
-});
+}, retry: (_, _) => null);
 
 /// 讀取登錄檔記錄的安裝位置；沒有安裝紀錄時回 null。測試 override。
 final installLocationProvider = Provider<String? Function()>(
@@ -145,6 +147,8 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
     final file = _installerIn(dir, release);
     if (!await installerMatches(file, sha)) return false;
     await _reportPreviousInstallLog(dir, release);
+    // 驗證要一段時間，期間可能已開始下載；交給下載收尾，不搶著改狀態。
+    if (state == UpdateDownloadPhase.downloading) return false;
     _release = release;
     state = UpdateDownloadPhase.downloaded;
     _installLog.info('installer adopted tag=${release.tagName}');
@@ -174,21 +178,27 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
   }
 
   /// 刪除 `update` 資料夾內除了 [keep] 安裝檔以外的所有檔案；[keep] 為 null 時全刪。
+  ///
+  /// 下載或安裝進行中不動作，資料夾不存在時視為沒有檔案。
   Future<void> cleanup({AppRelease? keep}) async {
-    if (state == UpdateDownloadPhase.downloading) return;
+    if (state == UpdateDownloadPhase.downloading || _installing) return;
     final dir = await ref.read(updateDirProvider.future);
     final keepName = keep == null
         ? null
         : WindowsInstaller.fileName(keep.version);
-    await for (final entry in dir.list()) {
-      final name = entry.path.split(Platform.pathSeparator).last;
-      if (entry is! File || name == keepName) continue;
-      try {
-        await entry.delete();
-        _installLog.info('update dir cleanup deleted file=$name');
-      } on FileSystemException catch (e, st) {
-        _installLog.warning('update dir cleanup failed file=$name', e, st);
+    try {
+      await for (final entry in dir.list()) {
+        final name = entry.path.split(Platform.pathSeparator).last;
+        if (entry is! File || name == keepName) continue;
+        try {
+          await entry.delete();
+          _installLog.info('update dir cleanup deleted file=$name');
+        } on FileSystemException catch (e, st) {
+          _installLog.warning('update dir cleanup failed file=$name', e, st);
+        }
       }
+    } on PathNotFoundException {
+      _installLog.info('update dir cleanup skipped: directory missing');
     }
   }
 

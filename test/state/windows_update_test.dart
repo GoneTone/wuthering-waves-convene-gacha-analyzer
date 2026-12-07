@@ -247,6 +247,54 @@ void main() {
   );
 
   test(
+    'adoptExisting backs off when a download starts while it verifies',
+    () async {
+      installer('1.13.0').writeAsBytesSync(body);
+      final gate = Completer<void>();
+      final c = container(
+        client: MockClient.streaming((_, _) async {
+          await gate.future;
+          return http.StreamedResponse(
+            Stream.value(body),
+            200,
+            contentLength: body.length,
+          );
+        }),
+      );
+      final n = c.read(windowsUpdateProvider.notifier);
+      final r = release('1.13.0', sha: digest);
+      final adopted = n.adoptExisting(r);
+      final download = n.start(r);
+      expect(await adopted, isFalse);
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.downloading);
+      gate.complete();
+      await download;
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.downloaded);
+    },
+  );
+
+  test(
+    'cleanup leaves the installer alone while it is being installed',
+    () async {
+      installer('1.13.0').writeAsBytesSync(body);
+      final c = container();
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.adoptExisting(release('1.13.0', sha: digest));
+      await n.install();
+      expect(calls.last, 'exit');
+      await n.cleanup();
+      expect(installer('1.13.0').existsSync(), isTrue);
+    },
+  );
+
+  test('cleanup tolerates a missing update directory', () async {
+    dir.deleteSync(recursive: true);
+    addTearDown(dir.createSync);
+    final c = container();
+    await c.read(windowsUpdateProvider.notifier).cleanup();
+  });
+
+  test(
     'install re-verifies, starts the launcher once with the install-location exe, then exits',
     () async {
       installer('1.13.0').writeAsBytesSync(body);
