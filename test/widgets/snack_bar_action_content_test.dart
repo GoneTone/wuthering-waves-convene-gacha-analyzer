@@ -1,0 +1,111 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/widgets/snack_bar_action_content.dart';
+
+/// 在指定視窗大小與字體縮放下顯示含 [SnackBarActionContent] 的 SnackBar。
+Future<void> _pump(
+  WidgetTester tester, {
+  required Size size,
+  double textScale = 1,
+  required String message,
+  required String actionLabel,
+  VoidCallback? onPressed,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(
+    MaterialApp(
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(textScaler: TextScaler.linear(textScale)),
+        child: child!,
+      ),
+      home: Scaffold(
+        body: Builder(
+          builder: (context) => TextButton(
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                persist: true,
+                content: SnackBarActionContent(
+                  message: message,
+                  actionLabel: actionLabel,
+                  onPressed: onPressed ?? () {},
+                ),
+              ),
+            ),
+            child: const Text('show'),
+          ),
+        ),
+      ),
+    ),
+  );
+  await tester.tap(find.text('show'));
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  testWidgets('fits on one row: button right of text, vertically centered', (
+    tester,
+  ) async {
+    await _pump(
+      tester,
+      size: const Size(800, 600),
+      message: '新版本已下載完成',
+      actionLabel: '安裝並重新啟動',
+    );
+    final text = tester.getRect(find.text('新版本已下載完成'));
+    final button = tester.getRect(
+      find.descendant(
+        of: find.byType(SnackBarActionContent),
+        matching: find.byType(TextButton),
+      ),
+    );
+    final bar = tester.getRect(find.byType(SnackBarActionContent));
+    expect((button.center.dy - text.center.dy).abs(), lessThan(2));
+    expect(button.left, greaterThan(text.right));
+    expect((button.right - bar.right).abs(), lessThan(2));
+  });
+
+  testWidgets(
+    'wraps the button to the next row, right-aligned, when too long',
+    (tester) async {
+      await _pump(
+        tester,
+        size: const Size(320, 640),
+        textScale: 1.3,
+        message: 'Das Update wurde heruntergeladen',
+        actionLabel: 'Installieren und neu starten',
+      );
+      final text = tester.getRect(
+        find.text('Das Update wurde heruntergeladen'),
+      );
+      final button = tester.getRect(
+        find.descendant(
+          of: find.byType(SnackBarActionContent),
+          matching: find.byType(TextButton),
+        ),
+      );
+      final bar = tester.getRect(find.byType(SnackBarActionContent));
+      expect(button.top, greaterThanOrEqualTo(text.bottom));
+      expect((button.right - bar.right).abs(), lessThan(2));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('tap hides the snackbar then calls onPressed', (tester) async {
+    var pressed = 0;
+    await _pump(
+      tester,
+      size: const Size(800, 600),
+      message: 'm',
+      actionLabel: 'go',
+      onPressed: () => pressed++,
+    );
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+    expect(pressed, 1);
+    expect(find.byType(SnackBarActionContent), findsNothing);
+  });
+}
