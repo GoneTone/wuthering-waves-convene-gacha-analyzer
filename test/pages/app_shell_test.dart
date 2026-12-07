@@ -198,6 +198,10 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    // 替身要先建好才能直接改狀態；狀態列收起（例如開著鍵盤）時沒有人讀它們。
+    container
+      ..read(playUpdateDownloadProvider)
+      ..read(windowsUpdateProvider);
     await container.read(settingsProvider.notifier).waitForLoad();
     if (alias != null) {
       await container
@@ -346,11 +350,14 @@ void main() {
       await tester.pump();
       download.setPhase(UpdateDownloadPhase.idle);
       await tester.pumpAndSettle();
-      expect(find.byType(SnackBar), findsNothing);
+      expect(tester.getSize(statusBar()).height, 0);
 
       download.setPhase(UpdateDownloadPhase.failed);
       await tester.pumpAndSettle();
+      // 失敗提示留在狀態列，不會像 SnackBar 幾秒就消失。
+      await tester.pump(const Duration(seconds: 10));
       expect(find.text(l.updateInAppUnavailable), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text(l.updateOpenPlayStore));
       await tester.pumpAndSettle();
@@ -358,6 +365,7 @@ void main() {
         'https://play.google.com/store/apps/details?id=tw.reh.wuwa.gacha',
       ]);
       expect(find.text(l.updateInAppUnavailable), findsNothing);
+      expect(tester.getSize(statusBar()).height, 0);
     });
   }
 
@@ -453,6 +461,7 @@ void main() {
       for (final phase in const [
         UpdateDownloadPhase.downloading,
         UpdateDownloadPhase.downloaded,
+        UpdateDownloadPhase.failed,
       ]) {
         testWidgets('$layout: ${phase.name} bar sits below the page without '
             'overlap ($locale x$scale)', (tester) async {
@@ -556,7 +565,7 @@ void main() {
   }, variant: TargetPlatformVariant.only(TargetPlatform.android));
 
   testWidgets('windows: every Update press on a release without digest shows '
-      'the failure snackbar', (tester) async {
+      'the failure bar again', (tester) async {
     final l = await pump(tester, const Size(1280, 800));
     final noDigest = AppRelease(
       tagName: 'v1.9.0',
@@ -577,10 +586,20 @@ void main() {
         findsOneWidget,
         reason: 'press ${i + 1}',
       );
-      // 等失敗提示自己消失，再按第二次。
+      // 失敗提示一直留著，關掉後再按第二次。
       await tester.pump(const Duration(seconds: 10));
+      expect(find.text(l.updateInAppUnavailableWindows), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+      await tester.tap(
+        find.byTooltip(
+          MaterialLocalizations.of(
+            tester.element(statusBar()),
+          ).closeButtonTooltip,
+        ),
+      );
       await tester.pumpAndSettle();
       expect(find.text(l.updateInAppUnavailableWindows), findsNothing);
+      expect(tester.getSize(statusBar()).height, 0);
     }
   });
 
@@ -613,6 +632,7 @@ void main() {
         'https://github.com/GoneTone/wuthering-waves-convene-gacha-analyzer/releases/latest',
       ]);
       expect(find.text(l.updateInAppUnavailableWindows), findsNothing);
+      expect(tester.getSize(statusBar()).height, 0);
     });
   }
 

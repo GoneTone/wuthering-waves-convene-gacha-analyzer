@@ -7,7 +7,6 @@ import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_locali
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/app_info.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/data/app_repo.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/data/gacha_types.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/ads.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
@@ -15,30 +14,15 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/cloud_sync.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/review_prompt.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/state/play_update_download.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/state/windows_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/layout.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/tokens.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/widgets/app_link.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/new_version_dialog.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/gacha_type_icons.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/last_updated_label.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/widgets/snack_bar_action_content.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/team_links_bar.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/uid_indicator.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/update_progress_dialog.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/update_status_bar.dart';
-
-/// 本 App 的 Google Play 商店頁。
-final _playStoreUri = Uri.parse(
-  'https://play.google.com/store/apps/details?id=tw.reh.wuwa.gacha',
-);
-
-/// GitHub 上最新版的 release 頁；Windows 無法在軟體內更新時的退路。
-final _githubLatestReleaseUri = Uri.parse(
-  '${AppRepo.githubUrl}/releases/latest',
-);
 
 /// 頂層 shell，包含 AppBar、側欄 rail（手機排版改為抽屜）、更新狀態列與頁尾。
 ///
@@ -170,37 +154,6 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     final l = AppLocalizations.of(context)!;
-    final android = ref.read(isAndroidProvider);
-    // 下載中／已下載由內容欄底部的 UpdateStatusBar 顯示，這裡只處理幾秒就消失的失敗提示。
-    // 直接聽平台的 notifier：彙整用的 updateDownloadPhaseProvider 會吞掉 failed → failed，
-    // 重按「更新」時就看不到失敗提示。
-    ref.listen<UpdateDownloadPhase>(
-      android ? playUpdateDownloadProvider : windowsUpdateProvider,
-      (prev, next) {
-        if (next != UpdateDownloadPhase.failed) return;
-        final messenger = ScaffoldMessenger.of(context);
-        messenger.showSnackBar(
-          SnackBar(
-            persist: false,
-            content: SnackBarActionContent(
-              message: android
-                  ? l.updateInAppUnavailable
-                  : l.updateInAppUnavailableWindows,
-              actionLabel: android ? l.updateOpenPlayStore : l.updateOpenGitHub,
-              onPressed: () {
-                messenger.hideCurrentSnackBar(
-                  reason: SnackBarClosedReason.action,
-                );
-                openExternalUrl(
-                  android ? _playStoreUri : _githubLatestReleaseUri,
-                );
-              },
-            ),
-          ),
-        );
-      },
-    );
-
     final tokens = Theme.of(context).gacha;
     final location = GoRouterState.of(context).uri.path;
     final phoneOrientation = phoneOrientationOf(context);

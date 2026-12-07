@@ -554,6 +554,23 @@ void main() {
     },
   );
 
+  test(
+    'dismissFailure turns failed into idle and leaves other phases',
+    () async {
+      installer('1.13.0').writeAsBytesSync(body);
+      final c = container();
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.start(release('1.3.0'));
+      n.dismissFailure();
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.idle);
+      await n.start(release('1.3.0'));
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.failed);
+      await n.adoptExisting(release('1.13.0', sha: digest));
+      n.dismissFailure();
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.downloaded);
+    },
+  );
+
   test('install without an install location fails without launching', () async {
     installer('1.13.0').writeAsBytesSync(body);
     final c = container(location: null);

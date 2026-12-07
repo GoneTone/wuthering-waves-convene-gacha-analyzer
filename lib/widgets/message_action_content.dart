@@ -1,14 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart';
 
-/// SnackBar 風格的「訊息＋動作按鈕」共用排版（SnackBar 與底部更新狀態列共用）：放得下就同一行
-/// （文字靠左、按鈕靠右並垂直置中），放不下時按鈕換到下一行靠右、訊息仍靠左；按鈕文字可換行，
+/// SnackBar 風格的「訊息＋動作按鈕」排版（底部更新狀態列使用）：放得下就同一行
+/// （文字靠起點、按鈕靠末端並垂直置中），放不下時按鈕換到下一行靠末端、訊息仍靠起點；按鈕文字可換行，
 /// 不會像 [SnackBarAction] 在窄螢幕溢出。
 ///
-/// 按鈕只呼叫 [onPressed]；放在 SnackBar 裡時，要不要收起 SnackBar 由呼叫端決定。
-class SnackBarActionContent extends StatelessWidget {
+/// 按鈕只呼叫 [onPressed]；按下後要不要收起所在的容器由呼叫端決定。
+class MessageActionContent extends StatelessWidget {
   /// 建立排版；按下按鈕時呼叫 [onPressed]。
-  const SnackBarActionContent({
+  const MessageActionContent({
     super.key,
     required this.message,
     required this.actionLabel,

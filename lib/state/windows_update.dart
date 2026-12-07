@@ -130,7 +130,7 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
   @override
   UpdateDownloadPhase build() => UpdateDownloadPhase.idle;
 
-  /// 再次失敗（failed → failed）也要通知，每按一次「更新」都重新顯示失敗提示。
+  /// 再次失敗（failed → failed）也通知直接監聽者；畫面看的彙整 provider 不會因此重建。
   @override
   bool updateShouldNotify(
     UpdateDownloadPhase previous,
@@ -187,6 +187,11 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
       _downloading = null;
       progress.set(null);
     }
+  }
+
+  /// 使用者收起失敗提示：failed 時回到 idle，其他階段不動。
+  void dismissFailure() {
+    if (state == UpdateDownloadPhase.failed) state = UpdateDownloadPhase.idle;
   }
 
   /// 沿用 `update` 資料夾內已下載且雜湊相符的 [release] 安裝檔；成功時進入 downloaded 並回 true。

@@ -61,6 +61,11 @@ class PlayUpdateDownloadNotifier extends Notifier<UpdateDownloadPhase> {
     };
   }
 
+  /// 使用者收起失敗提示：failed 時回到 idle，其他階段不動。
+  void dismissFailure() {
+    if (state == UpdateDownloadPhase.failed) state = UpdateDownloadPhase.idle;
+  }
+
   /// 依 Play 回報的進度同步狀態（例如重新開啟 App 時接續之前開始的更新）；[tag] 為 Play 上新版的 tag。
   ///
   /// 接續中的下載若 Play 已不再回報下載中（失敗、取消等）就倒回 idle；

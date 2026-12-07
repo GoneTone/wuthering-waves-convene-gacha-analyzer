@@ -1,8 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/widgets/snack_bar_action_content.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/widgets/message_action_content.dart';
 
-/// 在指定視窗大小與字體縮放下顯示含 [SnackBarActionContent] 的 SnackBar。
+/// 在指定視窗大小與字體縮放下顯示含 [MessageActionContent] 的 SnackBar。
 Future<void> _pump(
   WidgetTester tester, {
   required Size size,
@@ -28,7 +28,7 @@ Future<void> _pump(
             onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
               SnackBar(
                 persist: true,
-                content: SnackBarActionContent(
+                content: MessageActionContent(
                   message: message,
                   actionLabel: actionLabel,
                   onPressed: onPressed ?? () {},
@@ -58,11 +58,11 @@ void main() {
     final text = tester.getRect(find.text('新版本已下載完成'));
     final button = tester.getRect(
       find.descendant(
-        of: find.byType(SnackBarActionContent),
+        of: find.byType(MessageActionContent),
         matching: find.byType(TextButton),
       ),
     );
-    final bar = tester.getRect(find.byType(SnackBarActionContent));
+    final bar = tester.getRect(find.byType(MessageActionContent));
     expect((button.center.dy - text.center.dy).abs(), lessThan(2));
     expect(button.left, greaterThan(text.right));
     expect((button.right - bar.right).abs(), lessThan(2));
@@ -83,11 +83,11 @@ void main() {
       );
       final button = tester.getRect(
         find.descendant(
-          of: find.byType(SnackBarActionContent),
+          of: find.byType(MessageActionContent),
           matching: find.byType(TextButton),
         ),
       );
-      final bar = tester.getRect(find.byType(SnackBarActionContent));
+      final bar = tester.getRect(find.byType(MessageActionContent));
       expect(button.top, greaterThanOrEqualTo(text.bottom));
       expect((text.left - bar.left).abs(), lessThan(2));
       expect((button.right - bar.right).abs(), lessThan(2));
@@ -106,11 +106,11 @@ void main() {
     );
     final button = tester.getRect(
       find.descendant(
-        of: find.byType(SnackBarActionContent),
+        of: find.byType(MessageActionContent),
         matching: find.byType(TextButton),
       ),
     );
-    final bar = tester.getRect(find.byType(SnackBarActionContent));
+    final bar = tester.getRect(find.byType(MessageActionContent));
     expect(tester.takeException(), isNull);
     expect(button.left, greaterThanOrEqualTo(bar.left - 0.5));
     expect(button.right, lessThanOrEqualTo(bar.right + 0.5));
@@ -130,6 +130,6 @@ void main() {
     await tester.pumpAndSettle();
     expect(pressed, 1);
     // 底部狀態列也用這個排版，按鈕不能去關掉別處的 SnackBar。
-    expect(find.byType(SnackBarActionContent), findsOneWidget);
+    expect(find.byType(MessageActionContent), findsOneWidget);
   });
 }

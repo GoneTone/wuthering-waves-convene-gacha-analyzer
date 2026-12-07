@@ -194,6 +194,28 @@ void main() {
     expect(g.downloads, 2);
   });
 
+  test(
+    'dismissFailure turns failed into idle and leaves other phases',
+    () async {
+      final g = _Gateway(PlayDownloadResult.failed)..gate.complete();
+      final c = _container(g);
+      final n = c.read(playUpdateDownloadProvider.notifier);
+      n.dismissFailure();
+      expect(c.read(playUpdateDownloadProvider), UpdateDownloadPhase.idle);
+      await n.start();
+      n.dismissFailure();
+      expect(c.read(playUpdateDownloadProvider), UpdateDownloadPhase.idle);
+      await n.start();
+      expect(c.read(playUpdateDownloadProvider), UpdateDownloadPhase.failed);
+      n.syncWithPlay(_inProgress(InstallStatus.downloaded));
+      n.dismissFailure();
+      expect(
+        c.read(playUpdateDownloadProvider),
+        UpdateDownloadPhase.downloaded,
+      );
+    },
+  );
+
   test('resumed download that Play reports as failed → idle, start works '
       'again', () async {
     final logs = _collectLogs();
