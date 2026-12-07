@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Kan nie nou in die app bywerk nie. Laai asseblief die nuwe weergawe van GitHub af.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "Maak GitHub oop",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Slaan hierdie weergawe oor",
   "updateButtonLater": "Later",
