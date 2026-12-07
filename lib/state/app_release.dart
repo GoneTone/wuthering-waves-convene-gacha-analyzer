@@ -9,6 +9,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/services/app_release_chec
 import 'package:wuthering_waves_convene_gacha_analyzer/services/play_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/play_update_download.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/settings.dart';
 
 export 'package:wuthering_waves_convene_gacha_analyzer/services/app_release_checker.dart'
@@ -148,7 +149,7 @@ class AppReleaseNotifier extends Notifier<ReleaseCheckState> {
     );
     final download = ref.read(playUpdateDownloadProvider.notifier);
     final wasDownloaded =
-        ref.read(playUpdateDownloadProvider) == PlayDownloadPhase.downloaded;
+        ref.read(playUpdateDownloadProvider) == UpdateDownloadPhase.downloaded;
     download.syncWithPlay(info);
     // 剛同步成已下載時，常駐的「重新啟動」SnackBar 就是提示，不再多跳一個 dialog。
     if (info.downloaded && !wasDownloaded) {

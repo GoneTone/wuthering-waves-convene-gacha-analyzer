@@ -2,21 +2,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_localizations.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/services/play_update.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/tokens.dart';
 
-/// Android 從 Google Play 下載新版時，SnackBar 裡的進度：百分比、進度條與「已下載／總大小」。
+/// 下載新版時 SnackBar 裡的進度：百分比、進度條與「已下載／總大小」。
 ///
-/// Play 還沒回報總大小前（剛開始、或確認視窗還開著）顯示不確定進度條。
-class PlayDownloadProgressBar extends ConsumerWidget {
-  /// 建立 [PlayDownloadProgressBar]。
-  const PlayDownloadProgressBar({super.key});
+/// 還不知道總大小前（剛開始、或確認視窗還開著）顯示不確定進度條。
+class UpdateDownloadProgressBar extends ConsumerWidget {
+  /// 建立 [UpdateDownloadProgressBar]。
+  const UpdateDownloadProgressBar({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l = AppLocalizations.of(context)!;
     final theme = Theme.of(context);
-    final p = ref.watch(playDownloadProgressProvider).value;
+    final p = ref.watch(updateDownloadProgressProvider);
     final fraction = p == null || p.total <= 0
         ? null
         : (p.bytes / p.total).clamp(0.0, 1.0);
