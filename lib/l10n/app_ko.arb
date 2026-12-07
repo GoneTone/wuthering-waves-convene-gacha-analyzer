@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "지금은 앱에서 업데이트할 수 없습니다. GitHub에서 새 버전을 다운로드해 주세요.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "GitHub 열기",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "이 버전 건너뛰기",
   "updateButtonLater": "나중에",

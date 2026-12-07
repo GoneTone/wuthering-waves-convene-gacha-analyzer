@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Sovelluksen sisäinen päivitys ei ole juuri nyt mahdollinen. Lataa uusi versio GitHubista.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "Avaa GitHub",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Ohita tämä versio",
   "updateButtonLater": "Myöhemmin",

@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Ажурирање у апликацији тренутно није могуће. Преузмите нову верзију са GitHub-а.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "Отвори GitHub",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Прескочи ову верзију",
   "updateButtonLater": "Касније",

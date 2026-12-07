@@ -989,11 +989,11 @@
   },
   "updateInAppUnavailableWindows": "Hiện không thể cập nhật trong ứng dụng. Vui lòng tải phiên bản mới từ GitHub.",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "Mở GitHub",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "Bỏ qua phiên bản này",
   "updateButtonLater": "Để sau",
