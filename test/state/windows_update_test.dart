@@ -335,6 +335,49 @@ void main() {
     },
   );
 
+  test(
+    'a newer release supersedes the installer downloaded in this session',
+    () async {
+      installer('1.2.0').writeAsBytesSync(body);
+      final c = container();
+      final n = c.read(windowsUpdateProvider.notifier);
+      expect(await n.adoptExisting(release('1.2.0', sha: digest)), isTrue);
+      await n.cleanup(keep: release('1.3.0', sha: digest));
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.idle);
+      expect(installer('1.2.0').existsSync(), isFalse);
+      await n.install();
+      expect(calls, isEmpty);
+    },
+  );
+
+  test(
+    'adoptExisting for a newer version drops the old download and adopts the new file',
+    () async {
+      installer('1.2.0').writeAsBytesSync(body);
+      installer('1.3.0').writeAsBytesSync(body);
+      final c = container();
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.adoptExisting(release('1.2.0', sha: digest));
+      expect(await n.adoptExisting(release('1.3.0', sha: digest)), isTrue);
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.downloaded);
+      await n.install();
+      expect(calls.first, contains("-FilePath '${installer('1.3.0').path}'"));
+    },
+  );
+
+  test(
+    'every failed start notifies listeners, even when already failed',
+    () async {
+      final c = container();
+      final seen = <UpdateDownloadPhase>[];
+      c.listen(windowsUpdateProvider, (_, p) => seen.add(p));
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.start(release('1.3.0'));
+      await n.start(release('1.3.0'));
+      expect(seen, [UpdateDownloadPhase.failed, UpdateDownloadPhase.failed]);
+    },
+  );
+
   test('install without an install location fails without launching', () async {
     installer('1.13.0').writeAsBytesSync(body);
     final c = container(location: null);

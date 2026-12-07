@@ -86,6 +86,13 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
   @override
   UpdateDownloadPhase build() => UpdateDownloadPhase.idle;
 
+  /// 再次失敗（failed → failed）也要通知，每按一次「更新」都重新顯示失敗提示。
+  @override
+  bool updateShouldNotify(
+    UpdateDownloadPhase previous,
+    UpdateDownloadPhase next,
+  ) => previous != next || next == UpdateDownloadPhase.failed;
+
   /// `update` 資料夾內 [release] 的安裝檔。
   File _installerIn(Directory dir, AppRelease release) => File(
     '${dir.path}${Platform.pathSeparator}${WindowsInstaller.fileName(release.version)}',
@@ -140,7 +147,10 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
   ///
   /// 同時留有 `install.log` 代表上次安裝沒有完成，把結尾寫進 log 後刪除。
   Future<bool> adoptExisting(AppRelease release) async {
-    if (state == UpdateDownloadPhase.downloaded) return true;
+    if (state == UpdateDownloadPhase.downloaded) {
+      if (_release?.version == release.version) return true;
+      _supersede(release);
+    }
     final sha = release.installer?.sha256;
     if (sha == null || state == UpdateDownloadPhase.downloading) return false;
     final dir = await ref.read(updateDirProvider.future);
@@ -186,6 +196,9 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
     final keepName = keep == null
         ? null
         : WindowsInstaller.fileName(keep.version);
+    if (_release != null && _release!.version != keep?.version) {
+      _supersede(keep);
+    }
     try {
       await for (final entry in dir.list()) {
         final name = entry.path.split(Platform.pathSeparator).last;
@@ -270,6 +283,18 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
       return;
     }
     await ref.read(appExitProvider)();
+  }
+
+  /// 本次下載的安裝檔已被 [next]（null 代表已是最新版）取代：丟掉它並回到 idle，讓「更新」改下載新版。
+  void _supersede(AppRelease? next) {
+    _installLog.info(
+      'downloaded installer superseded old=${_release?.tagName} '
+      'new=${next?.tagName}',
+    );
+    _release = null;
+    if (state == UpdateDownloadPhase.downloaded) {
+      state = UpdateDownloadPhase.idle;
+    }
   }
 
   /// 安裝無法進行：進入 failed 並允許之後重新下載、安裝。

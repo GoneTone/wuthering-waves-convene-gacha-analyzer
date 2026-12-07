@@ -735,6 +735,43 @@ void main() {
       },
     );
 
+    test(
+      'windows: a newer release replaces the in-session download and opens the dialog',
+      () async {
+        var requests = 0;
+        final container = _container(
+          currentVersion: '1.0.0',
+          client: MockClient(
+            (_) async => requests++ == 0
+                ? _ok([_windowsRelease('v1.2.0', '2026-12-01T00:00:00Z')])
+                : _ok([
+                    _windowsRelease('v1.3.0', '2026-12-02T00:00:00Z'),
+                    _windowsRelease('v1.2.0', '2026-12-01T00:00:00Z'),
+                  ]),
+          ),
+          releaseMode: true,
+          location: _location,
+        );
+        await container.read(settingsProvider.notifier).waitForLoad();
+        final old = await _installerFile(container, '1.2.0');
+        old.writeAsBytesSync(_installerBody);
+        final notifier = container.read(appReleaseProvider.notifier);
+
+        await notifier.check(manual: false);
+        expect(
+          container.read(windowsUpdateProvider),
+          UpdateDownloadPhase.downloaded,
+        );
+
+        await notifier.check(manual: true);
+        final state = container.read(appReleaseProvider) as ReleaseAvailable;
+        expect(state.releases.first.tagName, 'v1.3.0');
+        expect(state.inAppInstall, isTrue);
+        expect(container.read(windowsUpdateProvider), UpdateDownloadPhase.idle);
+        expect(old.existsSync(), isFalse);
+      },
+    );
+
     test('windows: up to date removes leftover installers', () async {
       final container = _container(
         currentVersion: '1.2.0',

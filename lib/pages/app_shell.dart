@@ -66,6 +66,9 @@ class _AppShellState extends ConsumerState<AppShell> {
   /// 「正在下載新版本」的 SnackBar；離開下載中時只關掉它，不動其他提示。
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _downloadingBar;
 
+  /// 「新版本已下載完成」的常駐 SnackBar；離開已下載時關掉，不留下按了也無效的按鈕。
+  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _downloadedBar;
+
   /// 用來在返回鍵時關閉抽屜。
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
@@ -173,49 +176,61 @@ class _AppShellState extends ConsumerState<AppShell> {
     });
 
     final l = AppLocalizations.of(context)!;
-    ref.listen<UpdateDownloadPhase>(updateDownloadPhaseProvider, (prev, next) {
-      // 下載在背景進行，沒有這條提示的話，從確認視窗回來後畫面像是什麼都沒發生。
-      if (next == UpdateDownloadPhase.downloading) {
-        _downloadingBar ??= ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: UpdateDownloadProgressBar(), persist: true),
-        )..closed.whenComplete(() => _downloadingBar = null);
-        return;
-      }
-      _downloadingBar?.close();
-      final android = ref.read(isAndroidProvider);
-      if (next == UpdateDownloadPhase.failed) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            persist: false,
-            content: SnackBarActionContent(
-              message: android
-                  ? l.updateInAppUnavailable
-                  : l.updateInAppUnavailableWindows,
-              actionLabel: android ? l.updateOpenPlayStore : l.updateOpenGitHub,
-              onPressed: () => openExternalUrl(
-                android ? _playStoreUri : _githubLatestReleaseUri,
+    final android = ref.read(isAndroidProvider);
+    // 直接聽平台的 notifier：彙整用的 updateDownloadPhaseProvider 會吞掉 failed → failed，
+    // 重按「更新」時就看不到失敗提示。
+    ref.listen<UpdateDownloadPhase>(
+      android ? playUpdateDownloadProvider : windowsUpdateProvider,
+      (prev, next) {
+        // 下載在背景進行，沒有這條提示的話，從確認視窗回來後畫面像是什麼都沒發生。
+        if (next == UpdateDownloadPhase.downloading) {
+          _downloadingBar ??= ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: UpdateDownloadProgressBar(), persist: true),
+          )..closed.whenComplete(() => _downloadingBar = null);
+          return;
+        }
+        _downloadingBar?.close();
+        if (next != UpdateDownloadPhase.downloaded) _downloadedBar?.close();
+        if (next == UpdateDownloadPhase.failed) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              persist: false,
+              content: SnackBarActionContent(
+                message: android
+                    ? l.updateInAppUnavailable
+                    : l.updateInAppUnavailableWindows,
+                actionLabel: android
+                    ? l.updateOpenPlayStore
+                    : l.updateOpenGitHub,
+                onPressed: () => openExternalUrl(
+                  android ? _playStoreUri : _githubLatestReleaseUri,
+                ),
               ),
+            ),
+          );
+          return;
+        }
+        if (next != UpdateDownloadPhase.downloaded) return;
+        final bar = ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            persist: true,
+            content: SnackBarActionContent(
+              message: l.updateDownloadedMessage,
+              actionLabel: android
+                  ? l.updateRestartAction
+                  : l.updateInstallRestartAction,
+              onPressed: () => android
+                  ? ref.read(playUpdateDownloadProvider.notifier).install()
+                  : ref.read(windowsUpdateProvider.notifier).install(),
             ),
           ),
         );
-        return;
-      }
-      if (next != UpdateDownloadPhase.downloaded) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          persist: true,
-          content: SnackBarActionContent(
-            message: l.updateDownloadedMessage,
-            actionLabel: android
-                ? l.updateRestartAction
-                : l.updateInstallRestartAction,
-            onPressed: () => android
-                ? ref.read(playUpdateDownloadProvider.notifier).install()
-                : ref.read(windowsUpdateProvider.notifier).install(),
-          ),
-        ),
-      );
-    });
+        _downloadedBar = bar;
+        bar.closed.whenComplete(() {
+          if (_downloadedBar == bar) _downloadedBar = null;
+        });
+      },
+    );
 
     final tokens = Theme.of(context).gacha;
     final location = GoRouterState.of(context).uri.path;

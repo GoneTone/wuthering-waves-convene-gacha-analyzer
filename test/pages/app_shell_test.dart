@@ -87,6 +87,9 @@ class _NoGateway implements ReviewGateway {
 class _Release extends AppReleaseNotifier {
   @override
   Future<void> check({required bool manual}) async {}
+
+  /// 直接把狀態設為 [next]。
+  void show(ReleaseCheckState next) => state = next;
 }
 
 /// 可手動切換階段、記錄 install 呼叫的下載替身。
@@ -129,6 +132,7 @@ void main() {
   late _Repo repo;
   late ProviderContainer container;
   late _Download download;
+  late _Release release;
   late _WindowsDownload windows;
   late StreamController<UpdateDownloadProgress> progress;
   late _Prompt prompt;
@@ -162,7 +166,7 @@ void main() {
       overrides: [
         appVersionProvider.overrideWithValue('1.8.1'),
         gachaRepositoryProvider.overrideWith(() => repo),
-        appReleaseProvider.overrideWith(_Release.new),
+        appReleaseProvider.overrideWith(() => release = _Release()),
         cloudSyncProvider.overrideWith(_Sync.new),
         playUpdateDownloadProvider.overrideWith(() => download),
         windowsUpdateProvider.overrideWith(() => windows),
@@ -361,6 +365,50 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text(l.updateDownloadingMessage), findsNothing);
     expect(find.text(l.updateDownloadedMessage), findsOneWidget);
+  });
+
+  for (final android in [true, false]) {
+    testWidgets('downloaded snackbar closes when the phase leaves downloaded '
+        '(android=$android)', (tester) async {
+      final l = await pump(tester, const Size(1280, 800), android: android);
+      void setPhase(UpdateDownloadPhase p) =>
+          android ? download.setPhase(p) : windows.setPhase(p);
+      setPhase(UpdateDownloadPhase.downloaded);
+      await tester.pumpAndSettle();
+      expect(find.text(l.updateDownloadedMessage), findsOneWidget);
+      setPhase(UpdateDownloadPhase.idle);
+      await tester.pumpAndSettle();
+      expect(find.text(l.updateDownloadedMessage), findsNothing);
+    });
+  }
+
+  testWidgets('windows: every Update press on a release without digest shows '
+      'the failure snackbar', (tester) async {
+    final l = await pump(tester, const Size(1280, 800));
+    final noDigest = AppRelease(
+      tagName: 'v1.9.0',
+      version: '1.9.0',
+      name: 'v1.9.0',
+      body: '',
+      htmlUrl: 'https://example.com/v1.9.0',
+      publishedAt: DateTime.utc(2026, 12),
+    );
+    for (var i = 0; i < 2; i++) {
+      release.show(const ReleaseIdle());
+      release.show(ReleaseAvailable([noDigest], inAppInstall: true));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.updateButtonUpdate));
+      await tester.pumpAndSettle();
+      expect(
+        find.text(l.updateInAppUnavailableWindows),
+        findsOneWidget,
+        reason: 'press ${i + 1}',
+      );
+      // 等失敗提示自己消失，再按第二次。
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      expect(find.text(l.updateInAppUnavailableWindows), findsNothing);
+    }
   });
 
   for (final (locale, scale) in const [
