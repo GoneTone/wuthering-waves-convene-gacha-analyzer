@@ -759,11 +759,11 @@
   },
   "updateInAppUnavailableWindows": "目前無法在軟體內更新，請到 GitHub 下載新版本。",
   "@updateInAppUnavailableWindows": {
-    "description": "Windows SnackBar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
+    "description": "Windows bottom status bar text when the in-app download or verification fails; the user can download the new version from GitHub instead"
   },
   "updateOpenGitHub": "前往 GitHub",
   "@updateOpenGitHub": {
-    "description": "Windows SnackBar action that opens the latest GitHub release page"
+    "description": "Windows bottom status bar action that opens the latest GitHub release page"
   },
   "updateButtonSkip": "跳過此版本",
   "updateButtonLater": "稍後再說",
