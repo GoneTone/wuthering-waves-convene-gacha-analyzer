@@ -53,10 +53,17 @@ final windowHiderProvider = Provider<void Function()>(
       () => WindowStateKeeper.mainWindow?.hide(),
 );
 
+/// 重新顯示 App 主視窗；測試 override。
+final windowShowerProvider = Provider<void Function()>(
+  (ref) =>
+      () => WindowStateKeeper.mainWindow?.show(),
+);
+
 /// 先隱藏視窗，再把 App log 寫進磁碟，最後走正常關閉流程結束 App；測試 override。
 ///
 /// 關閉收尾要一段時間，先藏起視窗免得使用者以為當機。隱藏或 flush 失敗都只記 log 不擋關閉：
-/// 啟動程式已在跑，App 不關的話安裝檔換不了檔案。
+/// 啟動程式已在跑，App 不關的話安裝檔換不了檔案。結束本身失敗時把視窗重新顯示（顯示失敗只記 log），
+/// 再把例外丟回呼叫端，免得 App 看不見卻仍在執行。
 final appExitProvider = Provider<Future<void> Function()>(
   (ref) => () async {
     try {
@@ -69,7 +76,16 @@ final appExitProvider = Provider<Future<void> Function()>(
     } on Object catch (e, st) {
       _installLog.warning('app log flush before exit failed', e, st);
     }
-    await ServicesBinding.instance.exitApplication(AppExitType.required);
+    try {
+      await ServicesBinding.instance.exitApplication(AppExitType.required);
+    } on Object {
+      try {
+        ref.read(windowShowerProvider)();
+      } on Object catch (e, st) {
+        _installLog.warning('window show after failed exit failed', e, st);
+      }
+      rethrow;
+    }
   },
 );
 

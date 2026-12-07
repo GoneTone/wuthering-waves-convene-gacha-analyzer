@@ -358,7 +358,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       // 不能收起時不聽捲動：否則拖動中每幀都把旗標設起來、又被上面重設，外殼跟著每幀重建。
       onNotification: collapsible ? _onScroll : null,
       // 標題列由 AppBar 自己避開安全區；內容區要自己避開橫向的開孔鏡頭，
-      // 底部交給頁尾處理。背景色仍延伸到螢幕邊緣。
+      // 底部由頁尾（手機橫向沒有頁尾時由狀態列自己的 SafeArea）處理。背景色仍延伸到螢幕邊緣。
       child: SafeArea(
         top: false,
         bottom: false,

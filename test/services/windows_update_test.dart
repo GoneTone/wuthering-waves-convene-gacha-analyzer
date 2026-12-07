@@ -1,7 +1,5 @@
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -275,11 +273,11 @@ void main() {
       expect(cwd, endsWith(r'\System32'));
       expect(executable, '$cwd\\WindowsPowerShell\\v1.0\\powershell.exe');
       expect(executable, isNot(contains('cmd.exe')));
-      expect(arguments, contains('-WindowStyle Hidden -EncodedCommand '));
-      final bytes = base64.decode(arguments.split(' ').last);
+      // 'SCRIPT' 以 UTF-16LE 編碼後的 base64。
       expect(
-        String.fromCharCodes(Uint8List.fromList(bytes).buffer.asUint16List()),
-        'SCRIPT',
+        arguments,
+        '-NoProfile -NonInteractive -WindowStyle Hidden -EncodedCommand '
+        'UwBDAFIASQBQAFQA',
       );
     },
   );

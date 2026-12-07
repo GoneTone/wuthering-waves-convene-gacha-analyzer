@@ -668,11 +668,17 @@ void main() {
       TestWidgetsFlutterBinding.ensureInitialized();
     });
 
-    /// 只替換隱藏視窗與 log，保留預設 [appExitProvider] 的容器。
-    ProviderContainer exitContainer(void Function() hide) {
+    /// 只替換隱藏／顯示視窗與 log，保留預設 [appExitProvider] 的容器。
+    ProviderContainer exitContainer(
+      void Function() hide, {
+      void Function()? show,
+    }) {
       final c = ProviderContainer(
         overrides: [
           windowHiderProvider.overrideWithValue(hide),
+          windowShowerProvider.overrideWithValue(
+            show ?? () => steps.add('show'),
+          ),
           logServiceProvider.overrideWithValue(
             _FlushLog(() => steps.add('flush')),
           ),
@@ -687,7 +693,19 @@ void main() {
         exitContainer(() => steps.add('hide')).read(appExitProvider)(),
         exitRequested,
       );
-      expect(steps, ['hide', 'flush']);
+      expect(steps, ['hide', 'flush', 'show']);
+    });
+
+    test('a failing show after a failed exit is only logged', () async {
+      final logs = _collectLogs();
+      await expectLater(
+        exitContainer(
+          () => steps.add('hide'),
+          show: () => throw StateError('no window'),
+        ).read(appExitProvider)(),
+        exitRequested,
+      );
+      expect(logs, contains('WARNING window show after failed exit failed'));
     });
 
     test('a failing hide is logged and the app still exits', () async {
@@ -698,7 +716,7 @@ void main() {
         ).read(appExitProvider)(),
         exitRequested,
       );
-      expect(steps, ['flush']);
+      expect(steps, ['flush', 'show']);
       expect(logs, contains('WARNING window hide before exit failed'));
     });
   });

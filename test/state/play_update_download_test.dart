@@ -117,6 +117,7 @@ void main() {
             : UpdateDownloadPhase.failed,
         reason: e.key,
       );
+      expect(logs, contains('INFO play flexible update start tag=null'));
       final want = e.key == 'throw' ? 'failed' : e.key;
       expect(logs, contains('INFO play flexible update result=$want'));
       expect(

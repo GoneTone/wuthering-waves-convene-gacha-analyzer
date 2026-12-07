@@ -32,7 +32,7 @@ class PlayUpdateDownloadNotifier extends Notifier<UpdateDownloadPhase> {
     _tag = tag;
     state = UpdateDownloadPhase.downloading;
     _starting = true;
-    _log.info('play flexible update start');
+    _log.info('play flexible update start tag=$tag');
     final gateway = ref.read(playUpdateGatewayProvider);
     var result = PlayDownloadResult.failed;
     try {
