@@ -464,8 +464,11 @@ void main() {
             textScale: scale,
             body: const SizedBox.expand(key: Key('page')),
           );
-          // 側欄底部按鈕在桌面 de x1.3 有與狀態列無關的既有溢出；只檢查狀態列出現後的版面。
-          tester.takeException();
+          // 測試字型下，展開側欄底部按鈕在桌面 de x1.3 有與狀態列無關的既有溢出；只檢查狀態列出現後的版面。
+          if (platform == TargetPlatform.windows &&
+              locale == const Locale('de')) {
+            tester.takeException();
+          }
           final page = find.byKey(const Key('page'));
           final idlePage = tester.getRect(page);
           android

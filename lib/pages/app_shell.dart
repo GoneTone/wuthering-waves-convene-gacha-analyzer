@@ -40,7 +40,7 @@ final _githubLatestReleaseUri = Uri.parse(
   '${AppRepo.githubUrl}/releases/latest',
 );
 
-/// 頂層 shell，包含 AppBar、側欄 rail（手機排版改為抽屜）、底部狀態列。
+/// 頂層 shell，包含 AppBar、側欄 rail（手機排版改為抽屜）、更新狀態列與頁尾。
 ///
 /// 負責監聽 [gachaRepositoryProvider] 進度與 [appReleaseProvider] 狀態，
 /// 並在適當時機彈出對應 dialog。
@@ -358,7 +358,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       // 不能收起時不聽捲動：否則拖動中每幀都把旗標設起來、又被上面重設，外殼跟著每幀重建。
       onNotification: collapsible ? _onScroll : null,
       // 標題列由 AppBar 自己避開安全區；內容區要自己避開橫向的開孔鏡頭，
-      // 底部交給狀態列處理。背景色仍延伸到螢幕邊緣。
+      // 底部交給頁尾處理。背景色仍延伸到螢幕邊緣。
       child: SafeArea(
         top: false,
         bottom: false,
@@ -393,7 +393,7 @@ class _AppShellState extends ConsumerState<AppShell> {
       ),
     );
 
-    // 手機橫向高度寶貴，不放狀態列；compact 排版開著鍵盤時高度更少，也先收起。
+    // 手機橫向高度寶貴，不放頁尾；compact 排版開著鍵盤時高度更少，也先收起。
     final showStatusBar =
         phoneOrientation != PhoneOrientation.landscape &&
         !(compact && keyboardOpen);
@@ -411,7 +411,7 @@ class _AppShellState extends ConsumerState<AppShell> {
               child: SafeArea(
                 top: false,
                 child: Padding(
-                  // 手機直向沒有連結圖示撐高，改用最小高度 48dp 維持觸控尺寸的狀態列。
+                  // 手機直向沒有連結圖示撐高，改用最小高度 48dp 維持觸控尺寸的頁尾。
                   padding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.l,
                     vertical: compact ? 0 : AppSpacing.xs * 1.5,
