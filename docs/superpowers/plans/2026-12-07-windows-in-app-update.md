@@ -318,3 +318,14 @@ testWidgets('windows: failure offers GitHub without overflow (<locale> x<scale>)
 - [ ] **Step 3:** 確認 `InitializeSetup` 的舊 Electron 版 `MsgBox(MB_YESNO)` 在 `/SUPPRESSMSGBOXES` 下回傳「是」（Inno 對 MB_YESNO 預設第一個按鈕），不需修改；在 PR 描述註明。
 - [ ] **Step 4:** 依 Task 7 做原神的實機驗證，另加：先在軟體內完成一次擷取（系統代理被設定又還原），再走軟體內更新，確認更新後 Windows 的 Proxy 設定沒有殘留（設定 → 網路 → Proxy「使用 Proxy 伺服器」為關閉）。
 - [ ] **Step 5:** 兩個 repo 都只停在本機分支，不 push；回報給使用者決定是否開 PR。
+
+---
+
+## 實機測試後追加（2026-12-07）
+
+第一輪 Task 7 實測回饋（spec「實機測試後的修正」）追加兩個任務，在 Task 7 第二輪實測前完成：
+
+- **Task 6b**：安裝啟動不閃主控台（kernel32 `CreateProcessW` + `CREATE_NO_WINDOW` 直接啟動 PowerShell，不經 `cmd.exe`）、按下後先 `windowManager.hide()` 再收尾結束。
+- **Task 6c**：「下載中」「已下載完成」改為 app shell 底部狀態列（佔版面高度、不遮內容，兩平台），文字加版本號（新字串 `updateDownloadingVersionMessage`、`updateDownloadedVersionMessage`，31 語；tag 未知時沿用舊字串）。
+
+兩者完整需求見執行工作區的 task brief（由 controller 依 spec 撰寫）。
