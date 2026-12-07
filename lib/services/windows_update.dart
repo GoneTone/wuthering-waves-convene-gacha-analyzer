@@ -165,10 +165,13 @@ String _psQuote(String value) =>
 
 /// 產生靜默安裝 [installerPath]、等它結束後再啟動 [appExePath] 的 PowerShell 腳本。
 ///
-/// 安裝記錄寫到 [logPath]；`/LOG="..."` 的雙引號是給 Inno Setup 解析含空白路徑用的。
+/// 安裝記錄寫到 [logPath]；`/LOG="..."` 的雙引號是給 Inno Setup 解析含空白路徑用的，其餘一律單引號。
+/// 安裝與重開各自 try/catch：任一個 `Start-Process` 失敗（例如 UAC 按「否」）就把錯誤附加到
+/// [launcherLogPath]，安裝失敗仍照樣重開 App。
 String buildLauncherScript({
   required String installerPath,
   required String logPath,
+  required String launcherLogPath,
   required String appExePath,
 }) {
   final args = [
@@ -179,8 +182,21 @@ String buildLauncherScript({
     '/NOCANCEL',
     '/LOG="$logPath"',
   ].map(_psQuote).join(',');
-  return 'Start-Process -FilePath ${_psQuote(installerPath)} -ArgumentList $args -Wait\n'
-      'Start-Process -FilePath ${_psQuote(appExePath)}';
+
+  /// 把 [command] 包進 try/catch，失敗時以 [failure] 開頭附加一行到 launcher.log。
+  String guarded(String command, String failure) =>
+      'try { $command -ErrorAction Stop } catch { '
+      'Add-Content -LiteralPath ${_psQuote(launcherLogPath)} -Encoding UTF8 '
+      "-Value ('$failure: ' + \$_.Exception.Message) }";
+  final install = guarded(
+    'Start-Process -FilePath ${_psQuote(installerPath)} -ArgumentList $args -Wait',
+    'installer start failed',
+  );
+  final relaunch = guarded(
+    'Start-Process -FilePath ${_psQuote(appExePath)}',
+    'app relaunch failed',
+  );
+  return '$install\n$relaunch';
 }
 
 /// 啟動外部程式；簽名與 [Process.start] 相容，測試以替身取代。
@@ -188,6 +204,7 @@ typedef ProcessStarter =
     Future<Process> Function(
       String executable,
       List<String> arguments, {
+      String? workingDirectory,
       ProcessStartMode mode,
     });
 
@@ -195,23 +212,31 @@ typedef ProcessStarter =
 ///
 /// 直接以 detached 啟動 powershell.exe 實測會立刻結束、什麼都不做，所以改由 detached 的
 /// cmd.exe 轉手啟動；腳本走 `-EncodedCommand`（UTF-16LE base64），避開 cmd 與命令列的引號解析。
+/// 兩者都用 System32 下的完整路徑並以 System32 為工作目錄，免得被工作目錄裡的同名 exe 劫持。
 Future<void> startLauncher(
   String script, {
   ProcessStarter start = Process.start,
 }) async {
+  final system32 =
+      '${Platform.environment['SystemRoot'] ?? r'C:\Windows'}\\System32';
   final encoded = base64.encode(
     Uint16List.fromList(script.codeUnits).buffer.asUint8List(),
   );
-  await start('cmd.exe', [
-    '/c',
-    'powershell.exe',
-    '-NoProfile',
-    '-NonInteractive',
-    '-WindowStyle',
-    'Hidden',
-    '-EncodedCommand',
-    encoded,
-  ], mode: ProcessStartMode.detached);
+  await start(
+    '$system32\\cmd.exe',
+    [
+      '/c',
+      '$system32\\WindowsPowerShell\\v1.0\\powershell.exe',
+      '-NoProfile',
+      '-NonInteractive',
+      '-WindowStyle',
+      'Hidden',
+      '-EncodedCommand',
+      encoded,
+    ],
+    workingDirectory: system32,
+    mode: ProcessStartMode.detached,
+  );
 }
 
 /// advapi32 `RegGetValueW` 的原生簽名。

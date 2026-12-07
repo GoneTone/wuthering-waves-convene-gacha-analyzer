@@ -215,6 +215,8 @@ void main() {
       installerPath:
           r"C:\Users\O'Brien 王\AppData\Local\tw.reh\x\update\Setup-1.2.0.exe",
       logPath: r"C:\Users\O'Brien 王\AppData\Local\tw.reh\x\update\install.log",
+      launcherLogPath:
+          r"C:\Users\O'Brien 王\AppData\Local\tw.reh\x\update\launcher.log",
       appExePath: r"C:\Program Files\App’s\app.exe",
     );
     expect(script, contains(r"-FilePath 'C:\Users\O''Brien 王\"));
@@ -227,27 +229,70 @@ void main() {
   });
 
   test(
-    'startLauncher runs hidden powershell through detached cmd with the encoded script',
+    'launcher script records Start-Process failures to launcher.log and still relaunches',
+    () {
+      final script = buildLauncherScript(
+        installerPath: r'C:\u\Setup.exe',
+        logPath: r'C:\u\install.log',
+        launcherLogPath: r"C:\u\O'Brien\launcher.log",
+        appExePath: r'C:\app\app.exe',
+      );
+      final lines = script.split('\n');
+      expect(lines, hasLength(2));
+      // 安裝與重開各自 try/catch：UAC 按「否」讓安裝失敗時仍要把 App 開回來。
+      for (final line in lines) {
+        expect(line, startsWith('try { Start-Process -FilePath '));
+        expect(line, contains('-ErrorAction Stop } catch { '));
+        expect(
+          line,
+          contains(
+            r"Add-Content -LiteralPath 'C:\u\O''Brien\launcher.log' -Encoding UTF8",
+          ),
+        );
+      }
+      expect(lines.first, contains('-Wait -ErrorAction Stop'));
+      expect(lines.last, contains(r"-FilePath 'C:\app\app.exe'"));
+      // 只有 /LOG 的值用雙引號，其餘一律單引號，避免命令列層層引號解析。
+      expect(
+        script.replaceFirst(r'/LOG="C:\u\install.log"', ''),
+        isNot(contains('"')),
+      );
+    },
+  );
+
+  test(
+    'startLauncher runs hidden powershell through detached cmd by full System32 paths',
     () async {
       late String executable;
       late List<String> arguments;
       late ProcessStartMode startMode;
+      String? cwd;
       await startLauncher(
         'SCRIPT',
-        start: (exe, args, {mode = ProcessStartMode.normal}) async {
-          executable = exe;
-          arguments = args;
-          startMode = mode;
-          return _FakeProcess();
-        },
+        start:
+            (
+              exe,
+              args, {
+              workingDirectory,
+              mode = ProcessStartMode.normal,
+            }) async {
+              executable = exe;
+              arguments = args;
+              cwd = workingDirectory;
+              startMode = mode;
+              return _FakeProcess();
+            },
       );
-      expect(executable, 'cmd.exe');
+      // 用完整路徑並以 System32 為工作目錄，避免工作目錄內的同名 exe 劫持。
+      expect(executable, endsWith(r'\System32\cmd.exe'));
+      expect(cwd, endsWith(r'\System32'));
+      expect(executable, '$cwd\\cmd.exe');
       expect(startMode, ProcessStartMode.detached);
       expect(
         arguments,
         containsAllInOrder([
           '/c',
-          'powershell.exe',
+          '$cwd\\WindowsPowerShell\\v1.0\\powershell.exe',
           '-WindowStyle',
           'Hidden',
           '-EncodedCommand',

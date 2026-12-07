@@ -13,6 +13,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/data/windows_installer.da
 import 'package:wuthering_waves_convene_gacha_analyzer/services/windows_update.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/app_release.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/gacha_repository.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/state/log_service.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/update_download_phase.dart';
 
 /// 安裝檔下載流程的 logger。
@@ -45,12 +46,18 @@ final launcherStarterProvider = Provider<Future<void> Function(String script)>(
   (ref) => startLauncher,
 );
 
-/// 走正常關閉流程結束 App；測試 override。
+/// 先把 App log 寫進磁碟，再走正常關閉流程結束 App；測試 override。
+///
+/// flush 失敗只記 log 不擋關閉：啟動程式已在跑，App 不關的話安裝檔換不了檔案。
 final appExitProvider = Provider<Future<void> Function()>(
-  (ref) =>
-      () => ServicesBinding.instance
-          .exitApplication(AppExitType.required)
-          .then((_) {}),
+  (ref) => () async {
+    try {
+      await ref.read(logServiceProvider).flush();
+    } on Object catch (e, st) {
+      _installLog.warning('app log flush before exit failed', e, st);
+    }
+    await ServicesBinding.instance.exitApplication(AppExitType.required);
+  },
 );
 
 /// 是否提供軟體內更新：release 建置且電腦上有安裝紀錄（debug 不讀登錄檔）。
@@ -156,7 +163,11 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
     final dir = await ref.read(updateDirProvider.future);
     final file = _installerIn(dir, release);
     if (!await installerMatches(file, sha)) return false;
-    await _reportPreviousInstallLog(dir, release);
+    await _reportLeftoverLog(
+      dir,
+      'install.log',
+      'previous install did not complete tag=${release.tagName}',
+    );
     // 驗證要一段時間，期間可能已開始下載；交給下載收尾，不搶著改狀態。
     if (state == UpdateDownloadPhase.downloading) return false;
     _release = release;
@@ -165,25 +176,26 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
     return true;
   }
 
-  /// 若 [dir] 有 `install.log`，以 warning 記錄最後 20 行後刪除；讀刪失敗只記 log。
-  Future<void> _reportPreviousInstallLog(
+  /// 若 [dir] 有 [name]，以 [summary] 開頭的 warning 記錄最後 20 行後刪除；讀刪失敗只記 log。
+  Future<void> _reportLeftoverLog(
     Directory dir,
-    AppRelease release,
+    String name,
+    String summary,
   ) async {
-    final log = File('${dir.path}${Platform.pathSeparator}install.log');
+    final log = File('${dir.path}${Platform.pathSeparator}$name');
     try {
       if (!await log.exists()) return;
+      // PowerShell 5.1 的 `Add-Content -Encoding UTF8` 會在檔頭寫 BOM。
       final lines = const LineSplitter().convert(
-        utf8.decode(await log.readAsBytes(), allowMalformed: true),
+        utf8
+            .decode(await log.readAsBytes(), allowMalformed: true)
+            .replaceFirst('\uFEFF', ''),
       );
       final tail = lines.skip(math.max(0, lines.length - 20)).join('\n');
-      _installLog.warning(
-        'previous install did not complete tag=${release.tagName} '
-        'install.log tail:\n$tail',
-      );
+      _installLog.warning('$summary $name tail:\n$tail');
       await log.delete();
     } on FileSystemException catch (e, st) {
-      _installLog.warning('previous install log read failed', e, st);
+      _installLog.warning('leftover log read failed file=$name', e, st);
     }
   }
 
@@ -199,6 +211,12 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
     if (_release != null && _release!.version != keep?.version) {
       _supersede(keep);
     }
+    // launcher.log 只在啟動程式失敗時才會出現；不論有沒有安裝檔可沿用，都要先回報再刪。
+    await _reportLeftoverLog(
+      dir,
+      'launcher.log',
+      'previous install launcher failed',
+    );
     try {
       await for (final entry in dir.list()) {
         final name = entry.path.split(Platform.pathSeparator).last;
@@ -255,15 +273,18 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
       final script = buildLauncherScript(
         installerPath: file.path,
         logPath: '${dir.path}${Platform.pathSeparator}install.log',
+        launcherLogPath: '${dir.path}${Platform.pathSeparator}launcher.log',
         appExePath: appExe,
       );
       // 檔案在使用者可寫的資料夾、即將以管理員身分執行，所以啟動前一刻再驗一次。
       if (!await installerMatches(file, release.installer!.sha256!)) {
+        final exists = await file.exists();
         _installLog.warning(
-          'installer digest mismatch before install tag=${release.tagName}',
+          'installer re-verification failed before install '
+          'tag=${release.tagName} exists=$exists',
         );
         try {
-          if (await file.exists()) await file.delete();
+          if (exists) await file.delete();
         } on FileSystemException catch (e, st) {
           _installLog.warning('tampered installer delete failed', e, st);
         }
@@ -282,7 +303,16 @@ class WindowsUpdateNotifier extends Notifier<UpdateDownloadPhase> {
       _fail();
       return;
     }
-    await ref.read(appExitProvider)();
+    // 啟動程式已在跑，不重設 _installing，免得使用者再啟動第二個安裝程式。
+    try {
+      await ref.read(appExitProvider)();
+    } on Object catch (e, st) {
+      _installLog.warning(
+        'app exit after launcher failed tag=${release.tagName}',
+        e,
+        st,
+      );
+    }
   }
 
   /// 本次下載的安裝檔已被 [next]（null 代表已是最新版）取代：丟掉它並回到 idle，讓「更新」改下載新版。

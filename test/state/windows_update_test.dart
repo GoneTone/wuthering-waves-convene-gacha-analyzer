@@ -96,6 +96,7 @@ void main() {
     bool android = false,
     UpdateProgress? gachaProgress,
     void Function()? onLocationRead,
+    Future<void> Function()? exit,
     List<Override> extra = const [],
   }) {
     calls = [];
@@ -113,7 +114,9 @@ void main() {
         launcherStarterProvider.overrideWithValue(
           (script) async => calls.add('launch:$script'),
         ),
-        appExitProvider.overrideWithValue(() async => calls.add('exit')),
+        appExitProvider.overrideWithValue(
+          exit ?? () async => calls.add('exit'),
+        ),
         gachaRepositoryProvider.overrideWith(() => _Repo(gachaProgress)),
         isAndroidProvider.overrideWithValue(android),
         ...extra,
@@ -209,6 +212,51 @@ void main() {
       expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.downloaded);
     },
   );
+
+  group('launcher.log from a failed launcher is reported once and deleted', () {
+    /// 寫入 PowerShell 5.1 `Add-Content -Encoding UTF8` 風格（帶 BOM）的 launcher.log。
+    File seedLauncherLog() =>
+        File('${dir.path}${Platform.pathSeparator}launcher.log')
+          ..writeAsStringSync('\uFEFFinstaller start failed: canceled\r\n');
+
+    /// 收到的 launcher.log 警告。
+    List<String> launcherWarnings(List<String> logs) => logs
+        .where((l) => l.startsWith('WARNING previous install launcher failed'))
+        .toList();
+
+    test('by cleanup alone (already up to date)', () async {
+      final logs = _collectLogs();
+      final log = seedLauncherLog();
+      await container().read(windowsUpdateProvider.notifier).cleanup();
+      expect(log.existsSync(), isFalse);
+      final warning = launcherWarnings(logs).single;
+      expect(warning, contains('installer start failed: canceled'));
+      expect(warning, isNot(contains('\uFEFF')));
+    });
+
+    test('by adopt then cleanup, as on startup', () async {
+      final logs = _collectLogs();
+      installer('1.13.0').writeAsBytesSync(body);
+      final log = seedLauncherLog();
+      final n = container().read(windowsUpdateProvider.notifier);
+      final r = release('1.13.0', sha: digest);
+      expect(await n.adoptExisting(r), isTrue);
+      await n.cleanup(keep: r);
+      expect(log.existsSync(), isFalse);
+      expect(launcherWarnings(logs), hasLength(1));
+    });
+
+    test('even when the installer is gone', () async {
+      final logs = _collectLogs();
+      final log = seedLauncherLog();
+      final n = container().read(windowsUpdateProvider.notifier);
+      final r = release('1.13.0', sha: digest);
+      expect(await n.adoptExisting(r), isFalse);
+      await n.cleanup(keep: r);
+      expect(log.existsSync(), isFalse);
+      expect(launcherWarnings(logs), hasLength(1));
+    });
+  });
 
   test('adoptExisting ignores a tampered file', () async {
     installer('1.13.0').writeAsBytesSync([...body, 0]);
@@ -314,6 +362,10 @@ void main() {
         calls.first,
         contains('/LOG="${dir.path}${Platform.pathSeparator}install.log"'),
       );
+      expect(
+        calls.first,
+        contains("'${dir.path}${Platform.pathSeparator}launcher.log'"),
+      );
       expect(calls.last, 'exit');
       await n.install();
       expect(calls, hasLength(2));
@@ -332,6 +384,47 @@ void main() {
       expect(calls, isEmpty);
       expect(installer('1.13.0').existsSync(), isFalse);
       expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.failed);
+    },
+  );
+
+  test(
+    'install logs whether the installer still exists when re-verification fails',
+    () async {
+      final logs = _collectLogs();
+      installer('1.13.0').writeAsBytesSync(body);
+      final c = container();
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.adoptExisting(release('1.13.0', sha: digest));
+      installer('1.13.0').deleteSync();
+      await n.install();
+      expect(calls, isEmpty);
+      expect(
+        logs,
+        contains(
+          'WARNING installer re-verification failed before install '
+          'tag=v1.13.0 exists=false',
+        ),
+      );
+    },
+  );
+
+  test(
+    'a failing app exit after the launcher started is logged and blocks a second launch',
+    () async {
+      final logs = _collectLogs();
+      installer('1.13.0').writeAsBytesSync(body);
+      final c = container(exit: () async => throw StateError('exit refused'));
+      final n = c.read(windowsUpdateProvider.notifier);
+      await n.adoptExisting(release('1.13.0', sha: digest));
+      await n.install();
+      expect(calls, hasLength(1));
+      expect(
+        logs,
+        contains('WARNING app exit after launcher failed tag=v1.13.0'),
+      );
+      expect(c.read(windowsUpdateProvider), UpdateDownloadPhase.downloaded);
+      await n.install();
+      expect(calls, hasLength(1));
     },
   );
 
@@ -431,6 +524,30 @@ void main() {
           reason: 'android=$android',
         );
       }
+    },
+  );
+
+  test(
+    'the Play progress stream is released once nothing shows the progress',
+    () async {
+      var disposed = false;
+      final progress = StreamController<UpdateDownloadProgress>.broadcast();
+      addTearDown(progress.close);
+      final c = container(
+        android: true,
+        extra: [
+          playDownloadProgressProvider.overrideWith((ref) {
+            ref.onDispose(() => disposed = true);
+            return progress.stream;
+          }),
+        ],
+      );
+      final sub = c.listen(updateDownloadProgressProvider, (_, _) {});
+      await c.pump();
+      expect(disposed, isFalse);
+      sub.close();
+      await c.pump();
+      expect(disposed, isTrue);
     },
   );
 

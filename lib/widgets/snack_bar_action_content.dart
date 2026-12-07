@@ -85,6 +85,7 @@ class _RenderMessageActionLayout extends RenderBox
   /// 換行時訊息與按鈕的垂直間距。
   static const double _rowSpacing = 4;
 
+  /// 排版用的文字方向，決定按鈕靠哪一側。
   TextDirection _textDirection;
 
   /// 目前的文字方向。

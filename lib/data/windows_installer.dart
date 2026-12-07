@@ -1,5 +1,6 @@
 /// Windows 安裝程式（Inno Setup）的固定識別資訊。
 class WindowsInstaller {
+  /// 防止外部實例化。
   const WindowsInstaller._();
 
   /// 安裝程式的 AppId；須與 `scripts/build_installer/installer.iss` 的 `MyAppId` 一致。
