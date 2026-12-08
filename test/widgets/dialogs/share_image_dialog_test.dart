@@ -420,8 +420,9 @@ void main() {
       await t.pump();
     }
 
+    // 時間沒推進、視窗還沒 dispose，檔案只會是放大流程自己刪掉的。
+    await _pumpUntil(t, () => dir.listSync().isEmpty);
     expect(find.byType(ZoomableImageOverlay), findsNothing);
-    expect(dir.listSync(), isEmpty);
     await t.pumpAndSettle();
   });
 
@@ -515,6 +516,20 @@ void main() {
         variant: TargetPlatformVariant.only(TargetPlatform.windows),
       );
     }
+
+    testWidgets('actions re-fit when text scale grows while open', (t) async {
+      await pumpAt(t, const Size(1280, 800), locale: const Locale('en'));
+      final l = lookupAppLocalizations(const Locale('en'));
+      expect(find.text(l.actionCancel), findsOneWidget);
+
+      t.platformDispatcher.textScaleFactorTestValue = 3;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await t.pump();
+
+      expect(t.takeException(), isNull);
+      expect(find.text(l.actionCancel), findsNothing);
+      expect(find.widgetWithIcon(IconButton, Icons.copy), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
     testWidgets('narrow desktop falls back to icon actions in one row', (
       t,
