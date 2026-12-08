@@ -100,6 +100,11 @@ class _ReadyImage extends StatelessWidget {
               icon: const Icon(Icons.zoom_in),
               tooltip: AppLocalizations.of(context)!.shareImagePreviewZoom,
               onPressed: onZoom,
+              style: IconButton.styleFrom(
+                backgroundColor: Theme.of(
+                  context,
+                ).gacha.surfaceBackground.withValues(alpha: 0.8),
+              ),
             ),
           ),
         ],
@@ -187,7 +192,7 @@ class _LoadingSkeletonState extends State<_LoadingSkeleton>
             opacity: Tween<double>(begin: 0.45, end: 1).animate(_controller),
             child: DecoratedBox(
               decoration: BoxDecoration(
-                color: tokens.surfaceCardHigh,
+                color: tokens.textPrimary.withValues(alpha: 0.08),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: const SizedBox.expand(),

@@ -232,6 +232,69 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
     Navigator.of(context).pop((png: png, options: _options, action: action));
   }
 
+  /// 帶儲存圖示的主要按鈕；空間不足時文字以省略號截斷。
+  Widget _saveButton(AppLocalizations l, VoidCallback? onPressed) =>
+      FilledButton.icon(
+        onPressed: onPressed,
+        icon: const Icon(Icons.save_alt),
+        label: Text(
+          l.actionSaveImage,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+      );
+
+  /// 底部按鈕列：手機（直橫向）用圖示鈕加「儲存」並省略取消，其餘用帶圖示的文字按鈕。
+  List<Widget> _actions(
+    AppLocalizations l, {
+    required bool android,
+    required bool ready,
+  }) {
+    VoidCallback? on(ShareImageAction action) =>
+        ready ? () => _finish(action) : null;
+    if (isCompactLayout(context)) {
+      // 單一 Row 包住：OverflowBar 只有一個子項就不會改成直排；儲存鈕空間不夠時文字截斷。
+      return [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.end,
+          children: [
+            IconButton(
+              onPressed: on(ShareImageAction.copy),
+              icon: const Icon(Icons.copy),
+              tooltip: l.actionCopyImage,
+            ),
+            if (android)
+              IconButton(
+                onPressed: on(ShareImageAction.share),
+                icon: const Icon(Icons.share),
+                tooltip: l.actionShare,
+              ),
+            const SizedBox(width: AppSpacing.s),
+            Flexible(child: _saveButton(l, on(ShareImageAction.save))),
+          ],
+        ),
+      ];
+    }
+    return [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: Text(l.actionCancel),
+      ),
+      TextButton.icon(
+        onPressed: on(ShareImageAction.copy),
+        icon: const Icon(Icons.copy),
+        label: Text(l.actionCopyImage),
+      ),
+      if (android)
+        TextButton.icon(
+          onPressed: on(ShareImageAction.share),
+          icon: const Icon(Icons.share),
+          label: Text(l.actionShare),
+        ),
+      _saveButton(l, on(ShareImageAction.save)),
+    ];
+  }
+
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context)!;
@@ -321,27 +384,7 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
                 ],
               ),
       ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l.actionCancel),
-        ),
-        TextButton(
-          onPressed: png == null ? null : () => _finish(ShareImageAction.copy),
-          child: Text(l.actionCopyImage),
-        ),
-        if (android)
-          TextButton(
-            onPressed: png == null
-                ? null
-                : () => _finish(ShareImageAction.share),
-            child: Text(l.actionShare),
-          ),
-        FilledButton(
-          onPressed: png == null ? null : () => _finish(ShareImageAction.save),
-          child: Text(l.actionSaveImage),
-        ),
-      ],
+      actions: _actions(l, android: android, ready: png != null),
     );
   }
 }

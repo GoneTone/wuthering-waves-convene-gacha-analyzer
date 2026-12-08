@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_localizations.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/localization_metadata.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/app_theme.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/theme/tokens.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/share/share_image_preview.dart';
 
 /// 產生 [w]×[h] 的純色 PNG。
@@ -83,6 +84,40 @@ void main() {
     expect(find.byTooltip(tooltip), findsOneWidget);
     await tester.tap(find.byTooltip(tooltip));
     expect(zoom, 2);
+
+    final button = tester.widget<IconButton>(
+      find.widgetWithIcon(IconButton, Icons.zoom_in),
+    );
+    final bg = button.style?.backgroundColor?.resolve({});
+    expect(bg, isNotNull);
+    expect(bg!.a, greaterThan(0));
+  });
+
+  testWidgets('loading block contrasts with preview background', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      _host(
+        ShareImagePreview(
+          png: null,
+          failed: false,
+          aspectRatio: 0.5,
+          onRetry: () {},
+          onZoom: () {},
+        ),
+      ),
+    );
+    await tester.pump();
+    final tokens = Theme.of(
+      tester.element(find.byType(ShareImagePreview)),
+    ).gacha;
+    final block = tester
+        .widgetList<DecoratedBox>(find.byType(DecoratedBox))
+        .map((d) => d.decoration)
+        .whereType<BoxDecoration>()
+        .map((d) => d.color)
+        .whereType<Color>();
+    expect(block, contains(tokens.textPrimary.withValues(alpha: 0.08)));
   });
 
   testWidgets('failed shows retry', (tester) async {

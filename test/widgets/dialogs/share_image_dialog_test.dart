@@ -422,6 +422,86 @@ void main() {
       expect(preview.height, greaterThan(0));
     }
 
+    /// 手機：複製、分享為圖示鈕、儲存為帶圖示的 FilledButton，三者同一行。
+    void expectPhoneActionsInOneRow(
+      WidgetTester t,
+      AppLocalizations l, {
+      required bool android,
+    }) {
+      final copy = find.widgetWithIcon(IconButton, Icons.copy);
+      final share = find.widgetWithIcon(IconButton, Icons.share);
+      final save = find.widgetWithIcon(FilledButton, Icons.save_alt);
+      expect(t.widget<IconButton>(copy).tooltip, l.actionCopyImage);
+      expect(save, findsOneWidget);
+      expect(find.text(l.actionCancel), findsNothing);
+      expect(find.text(l.actionCopyImage), findsNothing);
+      final ys = [copy, save, if (android) share].map((f) => t.getCenter(f).dy);
+      if (android) {
+        expect(t.widget<IconButton>(share).tooltip, l.actionShare);
+      } else {
+        expect(share, findsNothing);
+      }
+      expect(ys.toSet(), hasLength(1));
+    }
+
+    testWidgets('desktop keeps text actions with icons and cancel', (t) async {
+      await pumpAt(t, const Size(1280, 800));
+      expect(find.widgetWithText(TextButton, _l.actionCancel), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(TextButton, _l.actionCopyImage),
+          matching: find.byIcon(Icons.copy),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(_l.actionShare), findsNothing);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(FilledButton, _l.actionSaveImage),
+          matching: find.byIcon(Icons.save_alt),
+        ),
+        findsOneWidget,
+      );
+    }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+    testWidgets('android tablet uses text actions with share icon', (t) async {
+      await pumpAt(t, const Size(1280, 800));
+      expect(find.widgetWithText(TextButton, _l.actionCancel), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.widgetWithText(TextButton, _l.actionShare),
+          matching: find.byIcon(Icons.share),
+        ),
+        findsOneWidget,
+      );
+      expect(find.widgetWithIcon(IconButton, Icons.copy), findsNothing);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+
+    for (final size in const [Size(390, 844), Size(844, 390)]) {
+      testWidgets('phone $size actions are icon buttons in one row', (t) async {
+        await pumpAt(t, size);
+        expectPhoneActionsInOneRow(t, _l, android: true);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    }
+
+    for (final locale in const [
+      Locale('zh', 'Hant'),
+      Locale('en'),
+      Locale('de'),
+      Locale('fr'),
+      Locale('ru'),
+    ]) {
+      testWidgets('phone portrait one-row actions in $locale', (t) async {
+        await pumpAt(t, const Size(390, 844), locale: locale);
+        expectPhoneActionsInOneRow(
+          t,
+          lookupAppLocalizations(locale),
+          android: true,
+        );
+        expect(t.takeException(), isNull);
+      }, variant: TargetPlatformVariant.only(TargetPlatform.android));
+    }
+
     testWidgets('desktop lays preview left of settings', (t) async {
       await pumpAt(t, const Size(1280, 800));
       expect(t.takeException(), isNull);
@@ -477,18 +557,27 @@ void main() {
 
           final l = lookupAppLocalizations(locale);
           expect(t.takeException(), isNull);
-          for (final label in [
-            l.actionCancel,
-            l.actionCopyImage,
-            if (platform == TargetPlatform.android) l.actionShare,
-            l.actionSaveImage,
-          ]) {
-            expect(find.text(label), findsOneWidget, reason: label);
-          }
+          expect(find.text(l.actionSaveImage), findsOneWidget);
+          final phone =
+              (platform == TargetPlatform.android
+                  ? size.shortestSide
+                  : size.width) <
+              600;
+          expect(
+            find.text(l.actionCancel),
+            phone ? findsNothing : findsOneWidget,
+          );
           expect(
             t.getSize(find.byType(ShareImagePreview)).height,
             greaterThan(0),
           );
+          if (phone) {
+            expectPhoneActionsInOneRow(
+              t,
+              l,
+              android: platform == TargetPlatform.android,
+            );
+          }
         }, variant: TargetPlatformVariant.only(platform));
       }
     }
