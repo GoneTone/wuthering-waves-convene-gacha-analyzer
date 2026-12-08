@@ -196,10 +196,8 @@ void main() {
     final image = await t.runAsync(() => createTestImage(width: 1, height: 1));
     shareImagePreloadOverride = (_) async => {1: image!};
     Uint8List? copied;
-    bool? disposedAtCopy;
     pngClipboardWriter = (png) async {
       copied = png;
-      disposedAtCopy = image!.debugDisposed;
       return true;
     };
     await open(t);
@@ -215,13 +213,51 @@ void main() {
     expect(copied, isNotNull);
     // PNG 檔頭。
     expect(copied!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
-    // 視窗一關就釋放圖片，不留到交付期間。
-    expect(disposedAtCopy, isTrue);
     // 只開過分享圖視窗與結果視窗，沒有額外的進度視窗。
     expect(dialogs.pushes, 2);
 
     await t.pumpAndSettle();
     await t.tap(find.text(l.actionClose));
     await _pumpUntil(t, () => flowDone);
+    expect(image!.debugDisposed, isTrue);
+  });
+
+  testWidgets('delivery does not wait for an unrelated in-flight render', (
+    t,
+  ) async {
+    final image = await t.runAsync(() => createTestImage(width: 1, height: 1));
+    shareImagePreloadOverride = (_) async => {1: image!};
+    Uint8List? copied;
+    pngClipboardWriter = (png) async {
+      copied = png;
+      return true;
+    };
+    await open(t);
+    await _pumpUntil(t, () => previewReady(t));
+
+    // 切到淺色開始渲染，再切回已有預覽的深色並複製；只 pump 不跑真實 event loop，
+    // 淺色那張渲染不會完成。
+    await t.tap(find.text(l.shareImageThemeLight));
+    await t.pump();
+    await t.tap(find.text(l.shareImageThemeDark));
+    await t.pump();
+    await t.tap(find.text(l.actionCopyImage));
+    for (var i = 0; i < 5; i++) {
+      await t.pump();
+    }
+
+    expect(renders, 2);
+    expect(copied, isNotNull);
+    // 淺色渲染還在用圖片，不可先釋放。
+    expect(image!.debugDisposed, isFalse);
+
+    await _pumpUntil(
+      t,
+      () => find.text(l.shareImageCopiedOnly).evaluate().isNotEmpty,
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.text(l.actionClose));
+    await _pumpUntil(t, () => flowDone);
+    expect(image.debugDisposed, isTrue);
   });
 }

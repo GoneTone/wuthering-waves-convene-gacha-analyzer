@@ -181,6 +181,9 @@ Future<void> generateAndShareImage({
     }
   }
 
+  /// 視窗關閉後開始的釋放；交付不等它，流程結束前才等它完成。
+  Future<void>? release;
+
   try {
     final selection = await showShareImageDialog(
       context,
@@ -188,8 +191,9 @@ Future<void> generateAndShareImage({
       render: (options) => inFlight = renderPreview(options),
       suggestedName: suggestedName,
     ).whenComplete(() => closed = true);
-    // 交付只用 PNG，不必把圖片留到存檔視窗與結果視窗結束。
-    await releaseAssets();
+    // 交付只用 PNG：視窗一關就開始釋放圖片，但不等仍在跑的其他選項渲染，
+    // 否則存檔視窗要等那張渲染完才出現。
+    release = releaseAssets();
     if (selection == null || !context.mounted) return;
     await deliverShareImage(
       context: context,
@@ -207,7 +211,7 @@ Future<void> generateAndShareImage({
       message: l.shareImageFailed,
     );
   } finally {
-    await releaseAssets();
+    await (release ?? releaseAssets());
   }
 }
 
