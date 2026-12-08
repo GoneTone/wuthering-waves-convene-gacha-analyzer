@@ -1,4 +1,3 @@
-import 'dart:async' show unawaited;
 import 'dart:typed_data';
 import 'dart:ui' as ui;
 
@@ -20,7 +19,6 @@ import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/share_ima
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/share/preloaded_item_images.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/share/share_card.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/export_result_dialog.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/share_progress_dialog.dart';
 
 /// 分享圖流程的 logger（命名空間 share.image）。
 final _log = Logger('share.image');
@@ -104,76 +102,64 @@ Future<void> generateAndShareImage({
 }) async {
   final brightness = Theme.of(context).brightness;
   final locale = Localizations.localeOf(context);
-  final selection = await showShareImageDialog(
-    context,
-    initialBrightness: brightness,
-  );
-  if (selection == null) return;
-  if (!context.mounted) return;
-  final options = selection.options;
-  final action = selection.action;
-
   final container = ProviderScope.containerOf(context);
   final itemImageIndex = container.read(itemImageIndexProvider);
   final cacheDir = container.read(itemImageCacheDirProvider);
 
-  // 預載 + 離屏渲染期間顯示不可關閉的「生成中」進度視窗；closeProgress 為
-  // idempotent，渲染一完成（早於存檔系統視窗 / 複製結果通知）即關閉，catch 與
-  // finally 再各呼叫一次當保險，確保任何路徑都不會卡住進度視窗。
-  var progressOpen = false;
-  void closeProgress() {
-    if (progressOpen && context.mounted) {
-      Navigator.of(context, rootNavigator: true).pop();
-      progressOpen = false;
+  /// 依 [options] 預載並渲染 PNG；每次都重新預載、結束時自行 dispose，
+  /// 關閉視窗時仍在跑的渲染也只會釋放自己的資源。
+  Future<Uint8List> render(ShareImageOptions options) async {
+    ui.Image? icon;
+    Map<int, ui.Image>? preloaded;
+    try {
+      icon = await loadAppIconImage();
+      preloaded = await preloadItemImages(
+        index: itemImageIndex,
+        cacheDir: cacheDir,
+        records: recordsForPreload,
+      );
+      return await renderWidgetToPng(
+        buildShareRenderTree(
+          card: PreloadedItemImages(
+            images: preloaded,
+            child: buildCard(icon, options),
+          ),
+          brightness: options.brightness,
+          locale: locale,
+          container: container,
+        ),
+        width: kShareCardWidth,
+      );
+    } finally {
+      icon?.dispose();
+      if (preloaded != null) disposePreloadedItemImages(preloaded);
     }
   }
 
-  unawaited(showShareProgressDialog(context));
-  progressOpen = true;
+  final selection = await showShareImageDialog(
+    context,
+    initialBrightness: brightness,
+    render: render,
+    suggestedName: suggestedName,
+  );
+  if (selection == null || !context.mounted) return;
 
-  ui.Image? icon;
-  Map<int, ui.Image>? preloaded;
   try {
-    icon = await loadAppIconImage();
-    preloaded = await preloadItemImages(
-      index: itemImageIndex,
-      cacheDir: cacheDir,
-      records: recordsForPreload,
-    );
-    final png = await renderWidgetToPng(
-      buildShareRenderTree(
-        card: PreloadedItemImages(
-          images: preloaded,
-          child: buildCard(icon, options),
-        ),
-        brightness: options.brightness,
-        locale: locale,
-        container: container,
-      ),
-      width: kShareCardWidth,
-    );
-    closeProgress();
-    if (!context.mounted) return;
     await deliverShareImage(
       context: context,
       l: l,
-      action: action,
-      png: png,
+      action: selection.action,
+      png: selection.png,
       suggestedName: suggestedName,
     );
   } catch (e, st) {
     _log.warning('share image flow failed', e, st);
-    closeProgress();
     if (!context.mounted) return;
     await showExportResultDialog(
       context,
       success: false,
       message: l.shareImageFailed,
     );
-  } finally {
-    closeProgress();
-    icon?.dispose();
-    if (preloaded != null) disposePreloadedItemImages(preloaded);
   }
 }
 

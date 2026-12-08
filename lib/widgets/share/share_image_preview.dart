@@ -149,6 +149,7 @@ class _LoadingSkeleton extends StatefulWidget {
   State<_LoadingSkeleton> createState() => _LoadingSkeletonState();
 }
 
+/// State for [_LoadingSkeleton]；驅動脈動動畫並依減少動態效果設定停用。
 class _LoadingSkeletonState extends State<_LoadingSkeleton>
     with SingleTickerProviderStateMixin {
   /// 驅動脈動透明度的控制器。
