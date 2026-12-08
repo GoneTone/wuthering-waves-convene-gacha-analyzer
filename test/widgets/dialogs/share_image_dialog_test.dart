@@ -396,6 +396,35 @@ void main() {
     await _pumpUntil(t, () => dir.listSync().isEmpty);
   });
 
+  testWidgets('closing during zoom file write skips overlay and deletes file', (
+    t,
+  ) async {
+    final dir = Directory.systemTemp.createTempSync('share_preview_test');
+    shareImagePreviewTempDirOverride = dir;
+    addTearDown(() {
+      shareImagePreviewTempDirOverride = null;
+      dir.deleteSync(recursive: true);
+    });
+    final r = _FakeRenderer();
+    await t.pumpWidget(_host(r, (_) {}));
+    await _open(t);
+    await _complete(t, r, 0, _png());
+
+    // 寫檔是真實 I/O；按下放大後立刻按 ✕，只 pump 不推進時間，視窗停在退場動畫中。
+    await t.tap(find.byTooltip(_l.shareImagePreviewZoom));
+    await t.tap(find.byTooltip(_l.actionClose));
+    for (var i = 0; i < 15; i++) {
+      await t.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 20)),
+      );
+      await t.pump();
+    }
+
+    expect(find.byType(ZoomableImageOverlay), findsNothing);
+    expect(dir.listSync(), isEmpty);
+    await t.pumpAndSettle();
+  });
+
   group('layout', () {
     /// 開啟 dialog 並以指定實體尺寸完成首次渲染前的版面。
     Future<void> pumpAt(WidgetTester t, Size size, {Locale? locale}) async {
@@ -457,23 +486,45 @@ void main() {
       );
     }
 
-    testWidgets('desktop keeps text actions with icons and cancel', (t) async {
-      await pumpAt(t, const Size(1280, 800));
-      expect(find.widgetWithText(TextButton, _l.actionCancel), findsOneWidget);
-      expect(
-        find.descendant(
-          of: find.widgetWithText(TextButton, _l.actionCopyImage),
-          matching: find.byIcon(Icons.copy),
-        ),
-        findsOneWidget,
+    for (final locale in const [Locale('zh'), Locale('en')]) {
+      testWidgets(
+        'desktop keeps text actions with icons and cancel in $locale',
+        (t) async {
+          await pumpAt(t, const Size(1280, 800), locale: locale);
+          final l = lookupAppLocalizations(locale);
+          expect(
+            find.widgetWithText(TextButton, l.actionCancel),
+            findsOneWidget,
+          );
+          expect(
+            find.descendant(
+              of: find.widgetWithText(TextButton, l.actionCopyImage),
+              matching: find.byIcon(Icons.copy),
+            ),
+            findsOneWidget,
+          );
+          expect(find.text(l.actionShare), findsNothing);
+          expect(
+            find.descendant(
+              of: find.widgetWithText(FilledButton, l.actionSaveImage),
+              matching: find.byIcon(Icons.save_alt),
+            ),
+            findsOneWidget,
+          );
+        },
+        variant: TargetPlatformVariant.only(TargetPlatform.windows),
       );
-      expect(find.text(_l.actionShare), findsNothing);
-      expect(
-        find.descendant(
-          of: find.widgetWithText(FilledButton, _l.actionSaveImage),
-          matching: find.byIcon(Icons.save_alt),
-        ),
-        findsOneWidget,
+    }
+
+    testWidgets('narrow desktop falls back to icon actions in one row', (
+      t,
+    ) async {
+      await pumpAt(t, const Size(640, 800), locale: const Locale('en'));
+      expect(t.takeException(), isNull);
+      expectPhoneActionsInOneRow(
+        t,
+        lookupAppLocalizations(const Locale('en')),
+        android: false,
       );
     }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
 
@@ -554,6 +605,10 @@ void main() {
       (TargetPlatform.android, Size(844, 390)),
       (TargetPlatform.android, Size(360, 800)),
       (TargetPlatform.android, Size(800, 360)),
+      // 平板直向與較窄的電腦視窗：文字按鈕列放不下時要改用圖示列，不可疊成多行。
+      (TargetPlatform.android, Size(800, 1280)),
+      (TargetPlatform.windows, Size(700, 800)),
+      (TargetPlatform.windows, Size(640, 800)),
       // 電腦版最小視窗（kMinWindowSize）會走上下堆疊。
       (TargetPlatform.windows, Size(360, 450)),
     ]) {
@@ -563,33 +618,32 @@ void main() {
         Locale('fr'),
         Locale('de'),
         Locale('ru'),
+        Locale('uk'),
         Locale('ja'),
       ]) {
         testWidgets('share image dialog fits $size in $locale', (t) async {
           await pumpAt(t, size, locale: locale);
 
           final l = lookupAppLocalizations(locale);
+          final android = platform == TargetPlatform.android;
           expect(t.takeException(), isNull);
           expect(find.text(l.actionSaveImage), findsOneWidget);
-          final phone =
-              (platform == TargetPlatform.android
-                  ? size.shortestSide
-                  : size.width) <
-              600;
-          expect(
-            find.text(l.actionCancel),
-            phone ? findsNothing : findsOneWidget,
-          );
+          final phone = (android ? size.shortestSide : size.width) < 600;
           expect(
             t.getSize(find.byType(ShareImagePreview)).height,
             greaterThan(0),
           );
-          if (phone) {
-            expectPhoneActionsInOneRow(
-              t,
-              l,
-              android: platform == TargetPlatform.android,
-            );
+          // 兩種按鈕列都有複製、儲存（Android 另有分享）圖示，且全部在同一行。
+          final cancel = find.text(l.actionCancel);
+          final ys = [
+            find.byIcon(Icons.copy),
+            find.byIcon(Icons.save_alt),
+            if (android) find.byIcon(Icons.share),
+            if (cancel.evaluate().isNotEmpty) cancel,
+          ].map((f) => t.getCenter(f).dy.round());
+          expect(ys.toSet(), hasLength(1));
+          if (phone || cancel.evaluate().isEmpty) {
+            expectPhoneActionsInOneRow(t, l, android: android);
           }
         }, variant: TargetPlatformVariant.only(platform));
       }

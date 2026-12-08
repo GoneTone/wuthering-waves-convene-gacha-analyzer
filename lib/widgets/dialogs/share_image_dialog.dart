@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:flutter/rendering.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:logging/logging.dart';
@@ -202,8 +203,9 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
           return;
         }
       }
-      if (!mounted) {
-        // 寫檔期間視窗已關閉：dispose 可能早於登記或寫入完成，這裡補刪。
+      // 寫檔期間視窗已關閉或正在退場：不在關閉中的視窗上開放大檢視；dispose 可能早於
+      // 登記或寫入完成，這裡補刪（重複刪除會被忽略）。
+      if (!mounted || !(ModalRoute.of(context)?.isActive ?? true)) {
         file.delete().ignore();
         return;
       }
@@ -243,7 +245,10 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
         ),
       );
 
-  /// 底部按鈕列：手機（直橫向）用圖示鈕加「儲存」並省略取消，其餘用帶圖示的文字按鈕。
+  /// 底部按鈕列：手機（直橫向）一律用圖示鈕加「儲存」並省略取消；其餘單行放得下
+  /// 就用帶圖示的文字按鈕加取消，放不下改用手機的圖示列。
+  ///
+  /// 都只交給 OverflowBar 一個子項，按鈕不會被改成直排。
   List<Widget> _actions(
     AppLocalizations l, {
     required bool android,
@@ -251,47 +256,50 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
   }) {
     VoidCallback? on(ShareImageAction action) =>
         ready ? () => _finish(action) : null;
-    if (isCompactLayout(context)) {
-      // 單一 Row 包住：OverflowBar 只有一個子項就不會改成直排；儲存鈕空間不夠時文字等比縮小。
-      return [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            IconButton(
-              onPressed: on(ShareImageAction.copy),
-              icon: const Icon(Icons.copy),
-              tooltip: l.actionCopyImage,
-            ),
-            if (android)
-              IconButton(
-                onPressed: on(ShareImageAction.share),
-                icon: const Icon(Icons.share),
-                tooltip: l.actionShare,
-              ),
-            const SizedBox(width: AppSpacing.s),
-            Flexible(child: _saveButton(l, on(ShareImageAction.save))),
-          ],
+    // 儲存鈕空間不夠時文字等比縮小。
+    final iconRow = Row(
+      mainAxisAlignment: MainAxisAlignment.end,
+      children: [
+        IconButton(
+          onPressed: on(ShareImageAction.copy),
+          icon: const Icon(Icons.copy),
+          tooltip: l.actionCopyImage,
         ),
-      ];
-    }
-    return [
-      TextButton(
-        onPressed: () => Navigator.of(context).pop(),
-        child: Text(l.actionCancel),
-      ),
-      TextButton.icon(
-        onPressed: on(ShareImageAction.copy),
-        icon: const Icon(Icons.copy),
-        label: Text(l.actionCopyImage),
-      ),
-      if (android)
+        if (android)
+          IconButton(
+            onPressed: on(ShareImageAction.share),
+            icon: const Icon(Icons.share),
+            tooltip: l.actionShare,
+          ),
+        const SizedBox(width: AppSpacing.s),
+        Flexible(child: _saveButton(l, on(ShareImageAction.save))),
+      ],
+    );
+    if (isCompactLayout(context)) return [iconRow];
+    // 間距 8 與 AlertDialog 按鈕列（OverflowBar）的預設間距相同。
+    final textRow = Row(
+      mainAxisSize: MainAxisSize.min,
+      spacing: 8,
+      children: [
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: Text(l.actionCancel),
+        ),
         TextButton.icon(
-          onPressed: on(ShareImageAction.share),
-          icon: const Icon(Icons.share),
-          label: Text(l.actionShare),
+          onPressed: on(ShareImageAction.copy),
+          icon: const Icon(Icons.copy),
+          label: Text(l.actionCopyImage),
         ),
-      _saveButton(l, on(ShareImageAction.save)),
-    ];
+        if (android)
+          TextButton.icon(
+            onPressed: on(ShareImageAction.share),
+            icon: const Icon(Icons.share),
+            label: Text(l.actionShare),
+          ),
+        _saveButton(l, on(ShareImageAction.save)),
+      ],
+    );
+    return [_FitActions(wide: textRow, narrow: iconRow)];
   }
 
   @override
@@ -386,4 +394,84 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
       actions: _actions(l, android: android, ready: png != null),
     );
   }
+}
+
+/// 非手機的按鈕列：[wide] 單行放得下就顯示它，否則改顯示 [narrow]。
+///
+/// 第一個子項是只拿來量寬度的 [wide] 副本（不繪製、不可點、不可聚焦、不進語意樹）；
+/// 實際顯示的那列由 [LayoutBuilder] 依量到的寬度擇一建構，沒選上的不在 widget tree 裡。
+class _FitActions extends MultiChildRenderObjectWidget {
+  /// 建立按鈕列。
+  _FitActions({required Widget wide, required Widget narrow})
+    : super(
+        children: [
+          ExcludeFocus(child: wide),
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final probe = context
+                  .findAncestorRenderObjectOfType<_RenderFitActions>()!;
+              return probe.wideWidth <= constraints.maxWidth ? wide : narrow;
+            },
+          ),
+        ],
+      );
+
+  @override
+  _RenderFitActions createRenderObject(BuildContext context) =>
+      _RenderFitActions();
+
+  @override
+  MultiChildRenderObjectElement createElement() => _FitActionsElement(this);
+}
+
+/// [_FitActions] 的 element：測試 finder 只走實際顯示的那列，略過量寬度用的副本。
+class _FitActionsElement extends MultiChildRenderObjectElement {
+  /// 建立 element。
+  _FitActionsElement(_FitActions super.widget);
+
+  @override
+  void debugVisitOnstageChildren(ElementVisitor visitor) =>
+      visitor(children.last);
+}
+
+/// [_RenderFitActions] 子項的 parent data（兩個子項都畫在原點，不需額外欄位）。
+class _FitActionsParentData extends ContainerBoxParentData<RenderBox> {}
+
+/// [_FitActions] 的 render box：先量第一個子項的單行寬度，再排、畫第二個子項。
+class _RenderFitActions extends RenderBox
+    with
+        ContainerRenderObjectMixin<RenderBox, _FitActionsParentData>,
+        RenderBoxContainerDefaultsMixin<RenderBox, _FitActionsParentData> {
+  /// 文字按鈕列單行所需寬度；每次排版先量，再排第二個子項（其 builder 會讀它）。
+  double wideWidth = 0;
+
+  @override
+  void setupParentData(RenderBox child) {
+    if (child.parentData is! _FitActionsParentData) {
+      child.parentData = _FitActionsParentData();
+    }
+  }
+
+  @override
+  void performLayout() {
+    firstChild!.layout(
+      BoxConstraints(maxHeight: constraints.maxHeight),
+      parentUsesSize: true,
+    );
+    wideWidth = firstChild!.size.width;
+    lastChild!.layout(constraints, parentUsesSize: true);
+    size = lastChild!.size;
+  }
+
+  @override
+  void paint(PaintingContext context, Offset offset) =>
+      context.paintChild(lastChild!, offset);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      lastChild!.hitTest(result, position: position);
+
+  @override
+  void visitChildrenForSemantics(RenderObjectVisitor visitor) =>
+      visitor(lastChild!);
 }
