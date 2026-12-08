@@ -168,14 +168,28 @@ Future<void> generateAndShareImage({
     return png;
   }
 
+  /// 等仍在跑的渲染結束後釋放 [assets]；可重複呼叫，不會重複釋放。
+  Future<void> releaseAssets() async {
+    // 失敗已由設定視窗記錄，這裡只等它結束。
+    await inFlight?.then<void>((_) {}, onError: (_) {});
+    final done = assets;
+    assets = null;
+    final loaded = await done;
+    if (loaded != null) {
+      loaded.icon.dispose();
+      disposePreloadedItemImages(loaded.preloaded);
+    }
+  }
+
   try {
     final selection = await showShareImageDialog(
       context,
       initialBrightness: brightness,
       render: (options) => inFlight = renderPreview(options),
       suggestedName: suggestedName,
-    );
-    closed = true;
+    ).whenComplete(() => closed = true);
+    // 交付只用 PNG，不必把圖片留到存檔視窗與結果視窗結束。
+    await releaseAssets();
     if (selection == null || !context.mounted) return;
     await deliverShareImage(
       context: context,
@@ -193,13 +207,7 @@ Future<void> generateAndShareImage({
       message: l.shareImageFailed,
     );
   } finally {
-    // 失敗已由設定視窗記錄，這裡只等它結束。
-    await inFlight?.then<void>((_) {}, onError: (_) {});
-    final loaded = await assets;
-    if (loaded != null) {
-      loaded.icon.dispose();
-      disposePreloadedItemImages(loaded.preloaded);
-    }
+    await releaseAssets();
   }
 }
 

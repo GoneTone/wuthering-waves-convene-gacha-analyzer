@@ -141,7 +141,9 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
         )
         .whenComplete(() {
           _rendering = false;
-          if (!mounted) return;
+          // 已關閉、正在跑退場動畫時仍 mounted：不再重建成失敗狀態或排下一張。
+          // 用 isActive 而非 isCurrent，放大檢視蓋在上面時仍要繼續產生。
+          if (!mounted || !(ModalRoute.of(context)?.isActive ?? true)) return;
           setState(() {});
           _ensureRendered();
         });

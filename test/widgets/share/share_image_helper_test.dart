@@ -6,6 +6,7 @@ import 'dart:ui' as ui;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:logging/logging.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/l10n/generated/app_localizations.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/models/gacha_record.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/file_access.dart';
@@ -17,30 +18,14 @@ import 'package:wuthering_waves_convene_gacha_analyzer/widgets/share/share_image
 
 import '../../helpers/native_ad_fakes.dart' show EmptyItemImageIndex;
 
-/// 記錄目前開著幾個 dialog（[PopupRoute]）與曾開過的最大數量的 observer。
+/// 記錄開過幾個 dialog（[PopupRoute]）的 observer。
 class _DialogCounter extends NavigatorObserver {
-  /// 目前開著的 dialog 數。
-  int open = 0;
-
-  /// 曾同時開著的最大 dialog 數。
-  int maxOpen = 0;
+  /// 開過的 dialog 數。
+  int pushes = 0;
 
   @override
   void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) {
-      open++;
-      if (open > maxOpen) maxOpen = open;
-    }
-  }
-
-  @override
-  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) open--;
-  }
-
-  @override
-  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) {
-    if (route is PopupRoute) open--;
+    if (route is PopupRoute) pushes++;
   }
 }
 
@@ -172,6 +157,11 @@ void main() {
   testWidgets('closing mid-render disposes after render completes', (t) async {
     final image = await t.runAsync(() => createTestImage(width: 1, height: 1));
     final preload = Completer<Map<int, ui.Image>>();
+    final warnings = <String>[];
+    final sub = Logger.root.onRecord
+        .where((r) => r.level >= Level.WARNING)
+        .listen((r) => warnings.add(r.message));
+    addTearDown(sub.cancel);
     var preloads = 0;
     shareImagePreloadOverride = (_) {
       preloads++;
@@ -191,6 +181,10 @@ void main() {
 
     preload.complete({1: image});
     await _pumpUntil(t, () => flowDone);
+
+    // 退場動畫期間不排下一張、不變成失敗狀態，也不記假的失敗。
+    expect(find.text(l.actionRetry), findsNothing);
+    expect(warnings, isEmpty);
     await t.pumpAndSettle();
 
     expect(renders, 1);
@@ -199,10 +193,13 @@ void main() {
   });
 
   testWidgets('action delivers preview png without re-rendering', (t) async {
-    shareImagePreloadOverride = (_) async => <int, ui.Image>{};
+    final image = await t.runAsync(() => createTestImage(width: 1, height: 1));
+    shareImagePreloadOverride = (_) async => {1: image!};
     Uint8List? copied;
+    bool? disposedAtCopy;
     pngClipboardWriter = (png) async {
       copied = png;
+      disposedAtCopy = image!.debugDisposed;
       return true;
     };
     await open(t);
@@ -218,8 +215,10 @@ void main() {
     expect(copied, isNotNull);
     // PNG 檔頭。
     expect(copied!.sublist(0, 4), [0x89, 0x50, 0x4E, 0x47]);
-    // 只開過分享圖視窗，與它關閉後的結果視窗，沒有額外的進度視窗。
-    expect(dialogs.maxOpen, 1);
+    // 視窗一關就釋放圖片，不留到交付期間。
+    expect(disposedAtCopy, isTrue);
+    // 只開過分享圖視窗與結果視窗，沒有額外的進度視窗。
+    expect(dialogs.pushes, 2);
 
     await t.pumpAndSettle();
     await t.tap(find.text(l.actionClose));
