@@ -200,7 +200,11 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
           return;
         }
       }
-      if (!mounted) return;
+      if (!mounted) {
+        // 寫檔期間視窗已關閉：dispose 可能早於登記或寫入完成，這裡補刪。
+        file.delete().ignore();
+        return;
+      }
       final mq = MediaQuery.of(context);
       await showZoomableImageOverlay(
         context,

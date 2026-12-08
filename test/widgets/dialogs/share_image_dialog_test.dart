@@ -157,7 +157,8 @@ void main() {
     final r = _FakeRenderer();
     await t.pumpWidget(_host(r, (_) {}));
     await _open(t);
-    await _complete(t, r, 0, _png());
+    final darkPng = _png();
+    await _complete(t, r, 0, darkPng);
 
     await t.tap(find.text(_l.shareImageThemeLight));
     await t.pump();
@@ -169,6 +170,30 @@ void main() {
     await t.pump();
     expect(r.calls, hasLength(2));
     expect(find.text(_l.shareImagePreviewGenerating), findsNothing);
+    expect(
+      t.widget<ShareImagePreview>(find.byType(ShareImagePreview)).png,
+      same(darkPng),
+    );
+    expect(_onPressedOf(t, _l.actionSaveImage), isNotNull);
+  });
+
+  testWidgets('non-current render failure does not show retry', (t) async {
+    final r = _FakeRenderer();
+    await t.pumpWidget(_host(r, (_) {}));
+    await _open(t);
+
+    await t.tap(find.text(_l.shareImageThemeLight));
+    await t.pump();
+    r.completers[0].completeError(StateError('boom'));
+    await t.pump();
+
+    expect(r.calls, hasLength(2));
+    expect(r.calls[1].brightness, Brightness.light);
+    expect(find.text(_l.shareImagePreviewFailed), findsNothing);
+    expect(find.text(_l.actionRetry), findsNothing);
+    expect(find.text(_l.shareImagePreviewGenerating), findsOneWidget);
+
+    await _complete(t, r, 1, _png());
     expect(_onPressedOf(t, _l.actionSaveImage), isNotNull);
   });
 
