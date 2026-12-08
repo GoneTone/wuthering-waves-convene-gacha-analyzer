@@ -188,6 +188,33 @@ void main() {
     });
   }
 
+  for (final ready in [true, false]) {
+    testWidgets('zero-size pane does not throw (ready=$ready)', (tester) async {
+      final png = ready ? (await tester.runAsync(() => _png(30, 60)))! : null;
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: buildDarkTheme(),
+          localizationsDelegates: appLocalizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: const Locale('zh'),
+          home: Center(
+            child: SizedBox.shrink(
+              child: ShareImagePreview(
+                png: png,
+                failed: false,
+                aspectRatio: 0.5,
+                onRetry: () {},
+                onZoom: () {},
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('failed shows retry', (tester) async {
     var retry = 0;
     var zoom = 0;

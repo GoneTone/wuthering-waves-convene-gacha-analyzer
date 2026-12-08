@@ -83,6 +83,7 @@ class _ReadyImage extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final fitted = _containedSize(pngAspectRatio(png), constraints.biggest);
+        if (fitted.isEmpty || !fitted.isFinite) return const SizedBox.shrink();
         return Stack(
           children: [
             Center(
@@ -196,6 +197,7 @@ class _LoadingSkeletonState extends State<_LoadingSkeleton>
     return LayoutBuilder(
       builder: (context, constraints) {
         final fitted = _containedSize(widget.aspectRatio, constraints.biggest);
+        if (fitted.isEmpty || !fitted.isFinite) return const SizedBox.shrink();
         return Center(
           child: SizedBox(
             width: fitted.width,
