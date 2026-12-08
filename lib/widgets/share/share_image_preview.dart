@@ -100,10 +100,10 @@ class _ReadyImage extends StatelessWidget {
               icon: const Icon(Icons.zoom_in),
               tooltip: AppLocalizations.of(context)!.shareImagePreviewZoom,
               onPressed: onZoom,
+              // 與全螢幕放大檢視的控制鈕同款：深色半透明圓底加白色圖示，深淺卡片都看得清楚。
               style: IconButton.styleFrom(
-                backgroundColor: Theme.of(
-                  context,
-                ).gacha.surfaceBackground.withValues(alpha: 0.8),
+                backgroundColor: Colors.black.withValues(alpha: 0.4),
+                foregroundColor: Colors.white,
               ),
             ),
           ),

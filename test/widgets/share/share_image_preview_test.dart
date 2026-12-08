@@ -90,7 +90,8 @@ void main() {
     );
     final bg = button.style?.backgroundColor?.resolve({});
     expect(bg, isNotNull);
-    expect(bg!.a, greaterThan(0));
+    expect(bg, Colors.black.withValues(alpha: 0.4));
+    expect(button.style?.foregroundColor?.resolve({}), Colors.white);
   });
 
   testWidgets('loading block contrasts with preview background', (

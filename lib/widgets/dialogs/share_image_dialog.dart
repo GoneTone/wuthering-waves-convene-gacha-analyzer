@@ -232,15 +232,14 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
     Navigator.of(context).pop((png: png, options: _options, action: action));
   }
 
-  /// 帶儲存圖示的主要按鈕；空間不足時文字以省略號截斷。
+  /// 帶儲存圖示的主要按鈕；空間不足時文字等比縮小以完整顯示。
   Widget _saveButton(AppLocalizations l, VoidCallback? onPressed) =>
       FilledButton.icon(
         onPressed: onPressed,
         icon: const Icon(Icons.save_alt),
-        label: Text(
-          l.actionSaveImage,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        label: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(l.actionSaveImage, maxLines: 1),
         ),
       );
 
@@ -253,7 +252,7 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
     VoidCallback? on(ShareImageAction action) =>
         ready ? () => _finish(action) : null;
     if (isCompactLayout(context)) {
-      // 單一 Row 包住：OverflowBar 只有一個子項就不會改成直排；儲存鈕空間不夠時文字截斷。
+      // 單一 Row 包住：OverflowBar 只有一個子項就不會改成直排；儲存鈕空間不夠時文字等比縮小。
       return [
         Row(
           mainAxisAlignment: MainAxisAlignment.end,

@@ -76,8 +76,8 @@
 - 預覽框：圖片寬度填滿預覽框，太長時在框內垂直捲動。用 `Image.memory(png, cacheWidth: 預覽框寬 × devicePixelRatio)` 縮小解碼，不為了顯示解碼整張 3600 px 寬的圖。換圖時用 `gaplessPlayback` 避免閃白。
 - 預覽框背景比視窗底色深一階（深色主題用 `surfaceBackground`），讓淺色主題的分享卡也看得清楚邊界。
 - Android 多一顆「分享」按鈕，與現在相同。
-- 按鈕列圖示沿用 `item_image_actions.dart`：複製 `Icons.copy`、儲存 `Icons.save_alt`、分享 `Icons.share`。手機（`isCompactLayout`，直向與橫向皆是）四顆文字按鈕放不進一行會被 `OverflowBar` 改成直排、擠壓預覽框，因此手機版拿掉「取消」（✕ 與返回鍵等同取消），複製、分享改成只有圖示的 `IconButton`（`tooltip` 為文字），儲存維持帶圖示的 `FilledButton`，三者包在同一個 `Row` 內靠右排成一行，語系再長也只截斷儲存鈕文字、不換行。電腦版與平板維持文字按鈕與「取消」，另加圖示。
-- 預覽右上角放大鈕有半透明表面色底，壓在分享卡文字上仍可辨識；產生中佔位區塊用 `textPrimary` 的低透明度色，淺色主題下才與預覽框背景有對比。
+- 按鈕列圖示沿用 `item_image_actions.dart`：複製 `Icons.copy`、儲存 `Icons.save_alt`、分享 `Icons.share`。手機（`isCompactLayout`，直向與橫向皆是）四顆文字按鈕放不進一行會被 `OverflowBar` 改成直排、擠壓預覽框，因此手機版拿掉「取消」（✕ 與返回鍵等同取消），複製、分享改成只有圖示的 `IconButton`（`tooltip` 為文字），儲存維持帶圖示的 `FilledButton`，三者包在同一個 `Row` 內靠右排成一行，語系再長也只把儲存鈕文字等比縮小、不換行。電腦版與平板維持文字按鈕與「取消」，另加圖示。
+- 預覽右上角放大鈕壓在分享卡上，深淺卡片都要辨識得出：放大鈕與全螢幕放大檢視同款（黑色 0.4 透明圓底加白色圖示）；產生中佔位區塊用 `textPrimary` 的低透明度色，淺色主題下才與預覽框背景有對比。
 
 ### 佔位載入動畫
 

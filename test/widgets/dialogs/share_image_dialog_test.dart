@@ -442,6 +442,19 @@ void main() {
         expect(share, findsNothing);
       }
       expect(ys.toSet(), hasLength(1));
+      final label = find.descendant(
+        of: save,
+        matching: find.text(l.actionSaveImage),
+      );
+      expect(t.widget<Text>(label).overflow, isNot(TextOverflow.ellipsis));
+      expect(
+        find.descendant(of: save, matching: find.byType(FittedBox)),
+        findsOneWidget,
+      );
+      expect(
+        t.getRect(save).expandToInclude(t.getRect(label)),
+        t.getRect(save),
+      );
     }
 
     testWidgets('desktop keeps text actions with icons and cancel', (t) async {
