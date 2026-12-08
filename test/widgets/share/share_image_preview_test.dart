@@ -121,6 +121,34 @@ void main() {
     expect(block, contains(tokens.textPrimary.withValues(alpha: 0.08)));
   });
 
+  // 預覽框 400×600：0.75 時高 400 / 0.75 ≈ 533 放得下；0.5 時高 800 超出，壓到 600。
+  for (final (ratio, height) in const [(0.75, 400 / 0.75), (0.5, 600.0)]) {
+    testWidgets('loading skeleton follows aspect ratio $ratio', (tester) async {
+      await tester.pumpWidget(
+        _host(
+          ShareImagePreview(
+            png: null,
+            failed: false,
+            aspectRatio: ratio,
+            onRetry: () {},
+            onZoom: () {},
+          ),
+        ),
+      );
+      await tester.pump();
+      final skeleton = tester.getRect(
+        find.descendant(
+          of: find.byType(ShareImagePreview),
+          matching: find.byType(FadeTransition),
+        ),
+      );
+      final pane = tester.getRect(find.byType(ShareImagePreview));
+      expect(skeleton.top, pane.top);
+      expect(skeleton.width, pane.width);
+      expect(skeleton.height, moreOrLessEquals(height));
+    });
+  }
+
   testWidgets('failed shows retry', (tester) async {
     var retry = 0;
     var zoom = 0;

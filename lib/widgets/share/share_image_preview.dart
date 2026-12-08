@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -147,7 +148,7 @@ class _LoadingSkeleton extends StatefulWidget {
   /// 建立產生中骨架。
   const _LoadingSkeleton({required this.aspectRatio});
 
-  /// 佔位區塊的寬高比（寬／高）。
+  /// 佔位區塊的寬高比（寬／高）；決定骨架高度，超出預覽框時壓到框高。
   final double aspectRatio;
 
   @override
@@ -183,50 +184,66 @@ class _LoadingSkeletonState extends State<_LoadingSkeleton>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).gacha;
-    return AspectRatio(
-      aspectRatio: widget.aspectRatio,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          FadeTransition(
-            opacity: Tween<double>(begin: 0.45, end: 1).animate(_controller),
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                color: tokens.textPrimary.withValues(alpha: 0.08),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const SizedBox.expand(),
-            ),
+    // 預覽框是固定大小；骨架貼頂、寬度撐滿，高度依最近一張圖的比例（超出時壓到框高），
+    // 與完成後的圖片位置一致。
+    return LayoutBuilder(
+      builder: (context, constraints) => Align(
+        alignment: Alignment.topCenter,
+        child: SizedBox(
+          width: constraints.maxWidth,
+          height: math.min(
+            constraints.maxHeight,
+            constraints.maxWidth / widget.aspectRatio,
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: tokens.surfaceBackground.withValues(alpha: 0.85),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: AppSpacing.m,
-                vertical: AppSpacing.s,
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const SizedBox(
-                    width: 16,
-                    height: 16,
-                    child: CircularProgressIndicator(strokeWidth: 2),
+          child: Stack(
+            alignment: Alignment.center,
+            children: [
+              FadeTransition(
+                opacity: Tween<double>(
+                  begin: 0.45,
+                  end: 1,
+                ).animate(_controller),
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: tokens.textPrimary.withValues(alpha: 0.08),
+                    borderRadius: BorderRadius.circular(12),
                   ),
-                  const SizedBox(width: AppSpacing.s),
-                  Flexible(
-                    child: Text(
-                      AppLocalizations.of(context)!.shareImagePreviewGenerating,
-                    ),
-                  ),
-                ],
+                  child: const SizedBox.expand(),
+                ),
               ),
-            ),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  color: tokens.surfaceBackground.withValues(alpha: 0.85),
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.m,
+                    vertical: AppSpacing.s,
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                      const SizedBox(width: AppSpacing.s),
+                      Flexible(
+                        child: Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.shareImagePreviewGenerating,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
   }
