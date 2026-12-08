@@ -99,6 +99,30 @@ VoidCallback? _onPressedOf(WidgetTester t, String label) => t
     )
     .onPressed;
 
+/// 交錯真實等待與 pump，直到 [done] 成立（寫檔／刪檔是真實 I/O）。
+Future<void> _pumpUntil(WidgetTester t, bool Function() done) async {
+  for (var i = 0; i < 100 && !done(); i++) {
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await t.pump();
+  }
+  expect(done(), isTrue);
+}
+
+/// 等放大檢視出現並解碼完圖片；檔案讀取未完成前關閉會讓暫存檔刪不掉。
+Future<void> _pumpUntilOverlayLoaded(WidgetTester t) => _pumpUntil(
+  t,
+  () => t
+      .widgetList<RawImage>(
+        find.descendant(
+          of: find.byType(ZoomableImageOverlay),
+          matching: find.byType(RawImage),
+        ),
+      )
+      .any((w) => w.image != null),
+);
+
 /// 繁中字串。
 final _l = lookupAppLocalizations(const Locale('zh'));
 
@@ -281,25 +305,11 @@ void main() {
     shareImagePreviewTempDirOverride = dir;
     addTearDown(() {
       shareImagePreviewTempDirOverride = null;
-      // Windows 全套測試負載下目錄偶爾仍被佔用；清理失敗不影響斷言。
-      try {
-        dir.deleteSync(recursive: true);
-      } on FileSystemException catch (_) {}
+      dir.deleteSync(recursive: true);
     });
 
     final r = _FakeRenderer();
     await t.pumpWidget(_host(r, (_) {}));
-
-    /// 交錯真實等待與 pump，直到 [done] 成立（寫檔／刪檔是真實 I/O）。
-    Future<void> pumpUntil(bool Function() done) async {
-      for (var i = 0; i < 100 && !done(); i++) {
-        await t.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await t.pump();
-      }
-      expect(done(), isTrue);
-    }
 
     /// 放大檢視的 finder。
     final overlay = find.byType(ZoomableImageOverlay);
@@ -309,7 +319,7 @@ void main() {
       await _open(t);
       await _complete(t, r, renderIndex, _png());
       await t.tap(find.byTooltip(_l.shareImagePreviewZoom));
-      await pumpUntil(() => overlay.evaluate().isNotEmpty);
+      await _pumpUntilOverlayLoaded(t);
       await t.pumpAndSettle();
       final files = dir.listSync().whereType<File>().toList();
       expect(files, hasLength(1));
@@ -323,7 +333,7 @@ void main() {
       expect(overlay, findsNothing);
       await t.tap(find.byTooltip(_l.actionClose));
       await t.pumpAndSettle();
-      await pumpUntil(() => !file.existsSync());
+      await _pumpUntil(t, () => !file.existsSync());
     }
 
     final first = await openAndZoom(0);
@@ -332,6 +342,33 @@ void main() {
     final second = await openAndZoom(1);
     expect(second.path, isNot(first.path));
     await closeAll(second);
+  });
+
+  testWidgets('double tap on zoom opens a single overlay', (t) async {
+    final dir = Directory.systemTemp.createTempSync('share_preview_test');
+    shareImagePreviewTempDirOverride = dir;
+    addTearDown(() {
+      shareImagePreviewTempDirOverride = null;
+      dir.deleteSync(recursive: true);
+    });
+    final r = _FakeRenderer();
+    await t.pumpWidget(_host(r, (_) {}));
+    await _open(t);
+    await _complete(t, r, 0, _png());
+
+    final zoom = find.byTooltip(_l.shareImagePreviewZoom);
+    await t.tap(zoom);
+    await t.tap(zoom);
+    final overlay = find.byType(ZoomableImageOverlay);
+    await _pumpUntilOverlayLoaded(t);
+    await t.pumpAndSettle();
+    expect(overlay, findsOneWidget);
+
+    await t.tapAt(const Offset(5, 5));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip(_l.actionClose));
+    await t.pumpAndSettle();
+    await _pumpUntil(t, () => dir.listSync().isEmpty);
   });
 
   group('layout', () {
@@ -399,6 +436,8 @@ void main() {
       (TargetPlatform.android, Size(844, 390)),
       (TargetPlatform.android, Size(360, 800)),
       (TargetPlatform.android, Size(800, 360)),
+      // 電腦版最小視窗（kMinWindowSize）會走上下堆疊。
+      (TargetPlatform.windows, Size(360, 450)),
     ]) {
       for (final locale in const [
         Locale('zh', 'Hant'),

@@ -97,6 +97,9 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
   /// 本次開啟視窗寫出的放大檢視暫存檔，關閉時刪除。
   final _zoomFiles = <ShareImageOptions, File>{};
 
+  /// 是否正在寫暫存檔或顯示放大檢視，避免連點重複開啟。
+  bool _zooming = false;
+
   @override
   void initState() {
     super.initState();
@@ -167,39 +170,54 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
 
   /// 把目前預覽寫到暫存檔後開啟全螢幕放大檢視；寫檔失敗則略過。
   Future<void> _zoom() async {
+    if (_zooming) return;
     final options = _options;
     final png = _cache[options];
     if (png == null) return;
-    var file = _zoomFiles[options];
-    if (file == null) {
-      try {
-        final dir =
-            shareImagePreviewTempDirOverride ?? await getTemporaryDirectory();
+    _zooming = true;
+    try {
+      var file = _zoomFiles[options];
+      if (file == null) {
         final uid = options.showFullUid ? 'full' : 'masked';
-        file = File(
-          '${dir.path}${Platform.pathSeparator}share_preview_${_sessionId}_'
-          '${options.brightness.name}_$uid.png',
-        );
-        _zoomFiles[options] = file;
-        await file.writeAsBytes(png);
-      } catch (e, st) {
-        _log.warning('preview zoom temp file write failed', e, st);
-        return;
+        try {
+          final dir =
+              shareImagePreviewTempDirOverride ?? await getTemporaryDirectory();
+          file = File(
+            '${dir.path}${Platform.pathSeparator}share_preview_${_sessionId}_'
+            '${options.brightness.name}_$uid.png',
+          );
+          // 寫入前先登記，寫到一半關閉視窗時 dispose 仍會嘗試刪除。
+          _zoomFiles[options] = file;
+          await file.writeAsBytes(png);
+        } catch (e, st) {
+          _zoomFiles.remove(options);
+          _log.warning(
+            'preview zoom temp file write failed '
+            'brightness=${options.brightness.name} uid=$uid',
+            e,
+            st,
+          );
+          return;
+        }
       }
+      if (!mounted) return;
+      final mq = MediaQuery.of(context);
+      await showZoomableImageOverlay(
+        context,
+        imageFile: file,
+        suggestedFileName: widget.suggestedName,
+        maxDecodeWidth: (mq.size.width * mq.devicePixelRatio * 2).round(),
+        maxDecodeHeight: 8192,
+      );
+    } finally {
+      _zooming = false;
     }
-    if (!mounted) return;
-    final mq = MediaQuery.of(context);
-    await showZoomableImageOverlay(
-      context,
-      imageFile: file,
-      suggestedFileName: widget.suggestedName,
-      maxDecodeWidth: (mq.size.width * mq.devicePixelRatio * 2).round(),
-      maxDecodeHeight: 8192,
-    );
   }
 
-  /// 以目前預覽 [png] 與 [action] 關閉視窗。
-  void _finish(Uint8List png, ShareImageAction action) {
+  /// 以目前選項的預覽與 [action] 關閉視窗；目前選項尚無預覽時不動作。
+  void _finish(ShareImageAction action) {
+    final png = _cache[_options];
+    if (png == null) return;
     _log.info(
       'share image action=${action.name} '
       'brightness=${_options.brightness.name} '
@@ -269,13 +287,21 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
       content: SizedBox(
         height: double.infinity,
         child: stacked
-            ? Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Expanded(child: preview),
-                  const SizedBox(height: AppSpacing.l),
-                  settings,
-                ],
+            ? LayoutBuilder(
+                builder: (context, constraints) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Expanded(child: preview),
+                    const SizedBox(height: AppSpacing.l),
+                    // 電腦版最小視窗也會堆疊：設定區最多佔一半高度，超出時自己捲動。
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: constraints.maxHeight / 2,
+                      ),
+                      child: SingleChildScrollView(child: settings),
+                    ),
+                  ],
+                ),
               )
             : Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -295,22 +321,18 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
           child: Text(l.actionCancel),
         ),
         TextButton(
-          onPressed: png == null
-              ? null
-              : () => _finish(png, ShareImageAction.copy),
+          onPressed: png == null ? null : () => _finish(ShareImageAction.copy),
           child: Text(l.actionCopyImage),
         ),
         if (android)
           TextButton(
             onPressed: png == null
                 ? null
-                : () => _finish(png, ShareImageAction.share),
+                : () => _finish(ShareImageAction.share),
             child: Text(l.actionShare),
           ),
         FilledButton(
-          onPressed: png == null
-              ? null
-              : () => _finish(png, ShareImageAction.save),
+          onPressed: png == null ? null : () => _finish(ShareImageAction.save),
           child: Text(l.actionSaveImage),
         ),
       ],
