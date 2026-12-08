@@ -368,7 +368,7 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Expanded(child: preview),
-                    const SizedBox(height: AppSpacing.l),
+                    const SizedBox(height: AppSpacing.xl),
                     // 電腦版最小視窗也會堆疊：設定區最多佔一半高度，超出時自己捲動。
                     ConstrainedBox(
                       constraints: BoxConstraints(
@@ -383,7 +383,7 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Expanded(child: preview),
-                  const SizedBox(width: AppSpacing.l),
+                  const SizedBox(width: AppSpacing.xl),
                   SizedBox(
                     width: 280,
                     child: SingleChildScrollView(child: settings),
