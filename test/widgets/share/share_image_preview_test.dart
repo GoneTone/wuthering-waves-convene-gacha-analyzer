@@ -215,6 +215,63 @@ void main() {
     });
   }
 
+  testWidgets('pane is distinct from card bg; image and skeleton framed', (
+    tester,
+  ) async {
+    final png = (await tester.runAsync(() => _png(30, 60)))!;
+    Widget preview(Uint8List? bytes) => _host(
+      ShareImagePreview(
+        png: bytes,
+        failed: false,
+        aspectRatio: 0.5,
+        onRetry: () {},
+        onZoom: () {},
+      ),
+    );
+    Finder frames() => find.descendant(
+      of: find.byType(ShareImagePreview),
+      matching: find.byType(DecoratedBox),
+    );
+    Iterable<BoxDecoration> decorations() => tester
+        .widgetList<DecoratedBox>(frames())
+        .map((d) => d.decoration)
+        .whereType<BoxDecoration>();
+
+    await tester.pumpWidget(preview(null));
+    await tester.pump();
+    final tokens = Theme.of(
+      tester.element(find.byType(ShareImagePreview)),
+    ).gacha;
+    final pane = tester.widgetList<ColoredBox>(
+      find.descendant(
+        of: find.byType(ShareImagePreview),
+        matching: find.byType(ColoredBox),
+      ),
+    );
+    expect(pane.map((c) => c.color), isNot(contains(tokens.surfaceBackground)));
+    final skeletonBorders = decorations()
+        .map((d) => d.border)
+        .whereType<Border>()
+        .toList();
+    expect(skeletonBorders, hasLength(1));
+    expect(skeletonBorders.single.top.color, tokens.borderEmphasis);
+    expect(skeletonBorders.single.top.width, 1);
+
+    await tester.pumpWidget(preview(png));
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    await tester.pump();
+    final imageBorders = decorations()
+        .map((d) => d.border)
+        .whereType<Border>()
+        .toList();
+    expect(imageBorders.single.top.color, tokens.borderEmphasis);
+    expect(decorations().any((d) => (d.boxShadow ?? []).isNotEmpty), isTrue);
+    final image = tester.getRect(find.byType(Image));
+    expect(image.width / image.height, moreOrLessEquals(0.5));
+  });
+
   testWidgets('failed shows retry', (tester) async {
     var retry = 0;
     var zoom = 0;

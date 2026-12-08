@@ -18,6 +18,39 @@ double pngAspectRatio(Uint8List png) {
 Size _containedSize(double aspectRatio, Size bounds) =>
     applyBoxFit(BoxFit.contain, Size(aspectRatio, 1), bounds).destination;
 
+/// 圖片或骨架外框：背景層柔和陰影，前景層 1 px 邊線，不改變子元件尺寸。
+class _PreviewFrame extends StatelessWidget {
+  /// 建立外框。
+  const _PreviewFrame({required this.child});
+
+  /// 被框住的內容。
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = Theme.of(context).gacha;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.2),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      position: DecorationPosition.background,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: Border.all(color: tokens.borderEmphasis),
+        ),
+        position: DecorationPosition.foreground,
+        child: child,
+      ),
+    );
+  }
+}
+
 /// 分享圖設定 dialog 的預覽框：依狀態顯示產生中骨架、已完成圖片或失敗重試。
 ///
 /// `png == null && !failed` 為產生中；[failed] 為失敗；其餘為已完成。
@@ -61,7 +94,11 @@ class ShareImagePreview extends StatelessWidget {
     }
     return ClipRRect(
       borderRadius: BorderRadius.circular(12),
-      child: ColoredBox(color: tokens.surfaceBackground, child: body),
+      // 底色疊在 dialog 表面上，與兩種主題的分享卡底色（surfaceBackground）都不同，圖片邊緣才看得出來。
+      child: ColoredBox(
+        color: tokens.textPrimary.withValues(alpha: 0.07),
+        child: body,
+      ),
     );
   }
 }
@@ -91,13 +128,15 @@ class _ReadyImage extends StatelessWidget {
                 cursor: SystemMouseCursors.zoomIn,
                 child: GestureDetector(
                   onTap: onZoom,
-                  child: Image.memory(
-                    png,
-                    width: fitted.width,
-                    height: fitted.height,
-                    cacheWidth: (fitted.width * dpr).round(),
-                    gaplessPlayback: true,
-                    fit: BoxFit.contain,
+                  child: _PreviewFrame(
+                    child: Image.memory(
+                      png,
+                      width: fitted.width,
+                      height: fitted.height,
+                      cacheWidth: (fitted.width * dpr).round(),
+                      gaplessPlayback: true,
+                      fit: BoxFit.contain,
+                    ),
                   ),
                 ),
               ),
@@ -199,56 +238,58 @@ class _LoadingSkeletonState extends State<_LoadingSkeleton>
         final fitted = _containedSize(widget.aspectRatio, constraints.biggest);
         if (fitted.isEmpty || !fitted.isFinite) return const SizedBox.shrink();
         return Center(
-          child: SizedBox(
-            width: fitted.width,
-            height: fitted.height,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                FadeTransition(
-                  opacity: Tween<double>(
-                    begin: 0.45,
-                    end: 1,
-                  ).animate(_controller),
-                  child: DecoratedBox(
+          child: _PreviewFrame(
+            child: SizedBox(
+              width: fitted.width,
+              height: fitted.height,
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  FadeTransition(
+                    opacity: Tween<double>(
+                      begin: 0.45,
+                      end: 1,
+                    ).animate(_controller),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: tokens.textPrimary.withValues(alpha: 0.08),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const SizedBox.expand(),
+                    ),
+                  ),
+                  DecoratedBox(
                     decoration: BoxDecoration(
-                      color: tokens.textPrimary.withValues(alpha: 0.08),
-                      borderRadius: BorderRadius.circular(12),
+                      color: tokens.surfaceBackground.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(999),
                     ),
-                    child: const SizedBox.expand(),
-                  ),
-                ),
-                DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: tokens.surfaceBackground.withValues(alpha: 0.85),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: AppSpacing.m,
-                      vertical: AppSpacing.s,
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                        const SizedBox(width: AppSpacing.s),
-                        Flexible(
-                          child: Text(
-                            AppLocalizations.of(
-                              context,
-                            )!.shareImagePreviewGenerating,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSpacing.m,
+                        vertical: AppSpacing.s,
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
                           ),
-                        ),
-                      ],
+                          const SizedBox(width: AppSpacing.s),
+                          Flexible(
+                            child: Text(
+                              AppLocalizations.of(
+                                context,
+                              )!.shareImagePreviewGenerating,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         );

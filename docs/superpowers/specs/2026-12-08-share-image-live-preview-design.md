@@ -74,7 +74,7 @@
 
 - 視窗高度固定為 `AppDialog` 允許的最大高度，預覽框填滿可用空間，切換設定時大小不變。
 - 預覽框：整張圖以 contain 方式縮放到預覽框內並置中，不捲動、不裁切、不變形（寬高比取自 PNG）；產生中骨架用最近一張圖的比例占同樣的框（contain、置中），切換時不跳動。用 `Image.memory(png, cacheWidth: 縮放後寬 × devicePixelRatio)` 縮小解碼，不為了顯示解碼整張 3600 px 寬的圖。換圖時用 `gaplessPlayback` 避免閃白。
-- 預覽框背景比視窗底色深一階（深色主題用 `surfaceBackground`），讓淺色主題的分享卡也看得清楚邊界。
+- 預覽框底色用 `textPrimary` 的低透明度疊在視窗表面上（與兩種主題的分享卡底色都不同）；圖片與產生中骨架外圍都有 1 px `borderEmphasis` 邊線與柔和陰影，邊線不佔版面、不影響縮放尺寸，讓圖片邊緣在深淺主題都看得清楚。
 - Android 多一顆「分享」按鈕，與現在相同。
 - 按鈕列圖示沿用 `item_image_actions.dart`：複製 `Icons.copy`、儲存 `Icons.save_alt`、分享 `Icons.share`。按鈕列在任何寬度都不可被 `OverflowBar` 改成直排（會擠壓預覽框），因此有兩種一行的按鈕列，都只交給 `OverflowBar` 一個子項：
   - 圖示列：拿掉「取消」（✕ 與返回鍵等同取消），複製、分享改成只有圖示的 `IconButton`（`tooltip` 為文字），儲存維持帶圖示的 `FilledButton`，三者包在同一個 `Row` 內靠右排成一行，語系再長也只把儲存鈕文字等比縮小、不換行。
