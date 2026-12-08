@@ -121,9 +121,14 @@ void main() {
     expect(block, contains(tokens.textPrimary.withValues(alpha: 0.08)));
   });
 
-  // 預覽框 400×600：0.75 時高 400 / 0.75 ≈ 533 放得下；0.5 時高 800 超出，壓到 600。
-  for (final (ratio, height) in const [(0.75, 400 / 0.75), (0.5, 600.0)]) {
-    testWidgets('loading skeleton follows aspect ratio $ratio', (tester) async {
+  // 預覽框 400×600：比值 0.75 時 400×533.3 置中於垂直方向；0.5 時 300×600 置中於水平方向。
+  for (final (ratio, size) in const [
+    (0.75, Size(400, 400 / 0.75)),
+    (0.5, Size(300, 600)),
+  ]) {
+    testWidgets('loading skeleton is contained and centered at $ratio', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         _host(
           ShareImagePreview(
@@ -143,9 +148,43 @@ void main() {
         ),
       );
       final pane = tester.getRect(find.byType(ShareImagePreview));
-      expect(skeleton.top, pane.top);
-      expect(skeleton.width, pane.width);
-      expect(skeleton.height, moreOrLessEquals(height));
+      expect(skeleton.width, moreOrLessEquals(size.width));
+      expect(skeleton.height, moreOrLessEquals(size.height));
+      expect(skeleton.center.dx, moreOrLessEquals(pane.center.dx));
+      expect(skeleton.center.dy, moreOrLessEquals(pane.center.dy));
+    });
+  }
+
+  // 預覽框 400×600：高圖 30×90 → 200×600；寬圖 90×30 → 400×133.3；皆置中、不捲動、不變形。
+  for (final (w, h, size) in const [
+    (30, 90, Size(200, 600)),
+    (90, 30, Size(400, 400 / 3)),
+  ]) {
+    testWidgets('ready ${w}x$h fits whole image centered', (tester) async {
+      final png = (await tester.runAsync(() => _png(w, h)))!;
+      await tester.pumpWidget(
+        _host(
+          ShareImagePreview(
+            png: png,
+            failed: false,
+            aspectRatio: w / h,
+            onRetry: () {},
+            onZoom: () {},
+          ),
+        ),
+      );
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pump();
+      final image = tester.getRect(find.byType(Image));
+      final pane = tester.getRect(find.byType(ShareImagePreview));
+      expect(image.width, moreOrLessEquals(size.width));
+      expect(image.height, moreOrLessEquals(size.height));
+      expect(image.width / image.height, moreOrLessEquals(w / h));
+      expect(image.center.dx, moreOrLessEquals(pane.center.dx));
+      expect(image.center.dy, moreOrLessEquals(pane.center.dy));
+      expect(find.byType(Scrollable), findsNothing);
     });
   }
 

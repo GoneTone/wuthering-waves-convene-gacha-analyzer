@@ -73,7 +73,7 @@
 | 手機橫向 | compact＋橫向 | 與電腦版相同的左右兩欄，右欄太矮時自己捲動 |
 
 - 視窗高度固定為 `AppDialog` 允許的最大高度，預覽框填滿可用空間，切換設定時大小不變。
-- 預覽框：圖片寬度填滿預覽框，太長時在框內垂直捲動。用 `Image.memory(png, cacheWidth: 預覽框寬 × devicePixelRatio)` 縮小解碼，不為了顯示解碼整張 3600 px 寬的圖。換圖時用 `gaplessPlayback` 避免閃白。
+- 預覽框：整張圖以 contain 方式縮放到預覽框內並置中，不捲動、不裁切、不變形（寬高比取自 PNG）；產生中骨架用最近一張圖的比例占同樣的框（contain、置中），切換時不跳動。用 `Image.memory(png, cacheWidth: 縮放後寬 × devicePixelRatio)` 縮小解碼，不為了顯示解碼整張 3600 px 寬的圖。換圖時用 `gaplessPlayback` 避免閃白。
 - 預覽框背景比視窗底色深一階（深色主題用 `surfaceBackground`），讓淺色主題的分享卡也看得清楚邊界。
 - Android 多一顆「分享」按鈕，與現在相同。
 - 按鈕列圖示沿用 `item_image_actions.dart`：複製 `Icons.copy`、儲存 `Icons.save_alt`、分享 `Icons.share`。按鈕列在任何寬度都不可被 `OverflowBar` 改成直排（會擠壓預覽框），因此有兩種一行的按鈕列，都只交給 `OverflowBar` 一個子項：

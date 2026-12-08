@@ -1,4 +1,3 @@
-import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +13,10 @@ double pngAspectRatio(Uint8List png) {
   final data = ByteData.sublistView(png);
   return data.getUint32(16) / data.getUint32(20);
 }
+
+/// 寬高比 [aspectRatio]（寬／高）的內容以 contain 方式放進 [bounds] 後的尺寸，不裁切也不變形。
+Size _containedSize(double aspectRatio, Size bounds) =>
+    applyBoxFit(BoxFit.contain, Size(aspectRatio, 1), bounds).destination;
 
 /// 分享圖設定 dialog 的預覽框：依狀態顯示產生中骨架、已完成圖片或失敗重試。
 ///
@@ -63,7 +66,7 @@ class ShareImagePreview extends StatelessWidget {
   }
 }
 
-/// 已完成狀態：可捲動的圖片，點擊或右上角放大鈕開啟放大檢視。
+/// 已完成狀態：整張圖縮放至預覽框內置中，點擊或右上角放大鈕開啟放大檢視。
 class _ReadyImage extends StatelessWidget {
   /// 建立已完成狀態。
   const _ReadyImage({required this.png, required this.onZoom});
@@ -78,38 +81,43 @@ class _ReadyImage extends StatelessWidget {
   Widget build(BuildContext context) {
     final dpr = MediaQuery.devicePixelRatioOf(context);
     return LayoutBuilder(
-      builder: (context, constraints) => Stack(
-        children: [
-          SingleChildScrollView(
-            child: MouseRegion(
-              cursor: SystemMouseCursors.zoomIn,
-              child: GestureDetector(
-                onTap: onZoom,
-                child: Image.memory(
-                  png,
-                  cacheWidth: (constraints.maxWidth * dpr).round(),
-                  gaplessPlayback: true,
-                  fit: BoxFit.fitWidth,
+      builder: (context, constraints) {
+        final fitted = _containedSize(pngAspectRatio(png), constraints.biggest);
+        return Stack(
+          children: [
+            Center(
+              child: MouseRegion(
+                cursor: SystemMouseCursors.zoomIn,
+                child: GestureDetector(
+                  onTap: onZoom,
+                  child: Image.memory(
+                    png,
+                    width: fitted.width,
+                    height: fitted.height,
+                    cacheWidth: (fitted.width * dpr).round(),
+                    gaplessPlayback: true,
+                    fit: BoxFit.contain,
+                  ),
                 ),
               ),
             ),
-          ),
-          Positioned(
-            top: AppSpacing.xs,
-            right: AppSpacing.xs,
-            child: IconButton(
-              icon: const Icon(Icons.zoom_in),
-              tooltip: AppLocalizations.of(context)!.shareImagePreviewZoom,
-              onPressed: onZoom,
-              // 與全螢幕放大檢視的控制鈕同款：深色半透明圓底加白色圖示，深淺卡片都看得清楚。
-              style: IconButton.styleFrom(
-                backgroundColor: Colors.black.withValues(alpha: 0.4),
-                foregroundColor: Colors.white,
+            Positioned(
+              top: AppSpacing.xs,
+              right: AppSpacing.xs,
+              child: IconButton(
+                icon: const Icon(Icons.zoom_in),
+                tooltip: AppLocalizations.of(context)!.shareImagePreviewZoom,
+                onPressed: onZoom,
+                // 與全螢幕放大檢視的控制鈕同款：深色半透明圓底加白色圖示，深淺卡片都看得清楚。
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black.withValues(alpha: 0.4),
+                  foregroundColor: Colors.white,
+                ),
               ),
             ),
-          ),
-        ],
-      ),
+          ],
+        );
+      },
     );
   }
 }
@@ -148,7 +156,7 @@ class _LoadingSkeleton extends StatefulWidget {
   /// 建立產生中骨架。
   const _LoadingSkeleton({required this.aspectRatio});
 
-  /// 佔位區塊的寬高比（寬／高）；決定骨架高度，超出預覽框時壓到框高。
+  /// 佔位區塊的寬高比（寬／高）；骨架以 contain 方式置中於預覽框內。
   final double aspectRatio;
 
   @override
@@ -184,67 +192,65 @@ class _LoadingSkeletonState extends State<_LoadingSkeleton>
   @override
   Widget build(BuildContext context) {
     final tokens = Theme.of(context).gacha;
-    // 預覽框是固定大小；骨架貼頂、寬度撐滿，高度依最近一張圖的比例（超出時壓到框高），
-    // 與完成後的圖片位置一致。
+    // 骨架佔的框與完成後的圖片相同（contain、置中），切換時不跳動。
     return LayoutBuilder(
-      builder: (context, constraints) => Align(
-        alignment: Alignment.topCenter,
-        child: SizedBox(
-          width: constraints.maxWidth,
-          height: math.min(
-            constraints.maxHeight,
-            constraints.maxWidth / widget.aspectRatio,
-          ),
-          child: Stack(
-            alignment: Alignment.center,
-            children: [
-              FadeTransition(
-                opacity: Tween<double>(
-                  begin: 0.45,
-                  end: 1,
-                ).animate(_controller),
-                child: DecoratedBox(
+      builder: (context, constraints) {
+        final fitted = _containedSize(widget.aspectRatio, constraints.biggest);
+        return Center(
+          child: SizedBox(
+            width: fitted.width,
+            height: fitted.height,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                FadeTransition(
+                  opacity: Tween<double>(
+                    begin: 0.45,
+                    end: 1,
+                  ).animate(_controller),
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: tokens.textPrimary.withValues(alpha: 0.08),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+                DecoratedBox(
                   decoration: BoxDecoration(
-                    color: tokens.textPrimary.withValues(alpha: 0.08),
-                    borderRadius: BorderRadius.circular(12),
+                    color: tokens.surfaceBackground.withValues(alpha: 0.85),
+                    borderRadius: BorderRadius.circular(999),
                   ),
-                  child: const SizedBox.expand(),
-                ),
-              ),
-              DecoratedBox(
-                decoration: BoxDecoration(
-                  color: tokens.surfaceBackground.withValues(alpha: 0.85),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.m,
-                    vertical: AppSpacing.s,
-                  ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const SizedBox(
-                        width: 16,
-                        height: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      ),
-                      const SizedBox(width: AppSpacing.s),
-                      Flexible(
-                        child: Text(
-                          AppLocalizations.of(
-                            context,
-                          )!.shareImagePreviewGenerating,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: AppSpacing.m,
+                      vertical: AppSpacing.s,
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
                         ),
-                      ),
-                    ],
+                        const SizedBox(width: AppSpacing.s),
+                        Flexible(
+                          child: Text(
+                            AppLocalizations.of(
+                              context,
+                            )!.shareImagePreviewGenerating,
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 }
