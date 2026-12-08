@@ -216,6 +216,7 @@ class _ShareImageDialogState extends ConsumerState<_ShareImageDialog> {
         suggestedFileName: widget.suggestedName,
         maxDecodeWidth: (mq.size.width * mq.devicePixelRatio * 2).round(),
         maxDecodeHeight: 8192,
+        showImageActions: false,
       );
     } finally {
       _zooming = false;

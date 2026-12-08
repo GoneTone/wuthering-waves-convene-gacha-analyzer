@@ -24,12 +24,15 @@ const Set<PointerDeviceKind> kTouchLikeDevices = {
 /// 都可拖曳平移、右鍵或長按叫出選單、ESC／點背景／X 關閉。
 ///
 /// [maxDecodeWidth]／[maxDecodeHeight] 非 null 時以 [ResizeImage] 等比縮小解碼，避免超大圖吃光記憶體。
+///
+/// [showImageActions] 為 false 時不提供影像選單（右上 `...` 鈕、右鍵、長按），只保留縮放與關閉。
 Future<void> showZoomableImageOverlay(
   BuildContext context, {
   required File imageFile,
   String? suggestedFileName,
   int? maxDecodeWidth,
   int? maxDecodeHeight,
+  bool showImageActions = true,
 }) {
   Logger(
     'gacha.itemimage.zoom',
@@ -47,6 +50,7 @@ Future<void> showZoomableImageOverlay(
         suggestedFileName: suggestedFileName,
         maxDecodeWidth: maxDecodeWidth,
         maxDecodeHeight: maxDecodeHeight,
+        showImageActions: showImageActions,
       ),
     ),
   );
@@ -61,6 +65,7 @@ class ZoomableImageOverlay extends ConsumerStatefulWidget {
     this.suggestedFileName,
     this.maxDecodeWidth,
     this.maxDecodeHeight,
+    this.showImageActions = true,
   });
 
   /// 要顯示的本地圖檔。
@@ -74,6 +79,9 @@ class ZoomableImageOverlay extends ConsumerStatefulWidget {
 
   /// 解碼高度上限（像素）；null 表示不限。
   final int? maxDecodeHeight;
+
+  /// 是否提供影像選單（複製／儲存／分享）；false 時隱藏 `...` 鈕並停用右鍵與長按選單。
+  final bool showImageActions;
 
   @override
   ConsumerState<ZoomableImageOverlay> createState() =>
@@ -412,18 +420,22 @@ class _ZoomableImageOverlayState extends ConsumerState<ZoomableImageOverlay> {
                             // pan 贏 → 平移；滾輪走 Listener，互不打架。
                             behavior: HitTestBehavior.opaque,
                             onTapUp: _onTapZoom,
-                            onSecondaryTapDown: (d) => unawaited(
-                              _showImageContextMenu(d.globalPosition),
-                            ),
+                            onSecondaryTapDown: widget.showImageActions
+                                ? (d) => unawaited(
+                                    _showImageContextMenu(d.globalPosition),
+                                  )
+                                : null,
                             // 長按選單只給觸控：滑鼠按久一點放開仍要是單擊縮放（桌面行為不變）。
                             child: GestureDetector(
                               supportedDevices: kTouchLikeDevices,
-                              onLongPressStart: (d) => unawaited(
-                                _showImageContextMenu(
-                                  d.globalPosition,
-                                  source: 'longpress',
-                                ),
-                              ),
+                              onLongPressStart: widget.showImageActions
+                                  ? (d) => unawaited(
+                                      _showImageContextMenu(
+                                        d.globalPosition,
+                                        source: 'longpress',
+                                      ),
+                                    )
+                                  : null,
                               child: Image(
                                 image: _imageProvider,
                                 fit: BoxFit.contain,
@@ -461,20 +473,22 @@ class _ZoomableImageOverlayState extends ConsumerState<ZoomableImageOverlay> {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Material(
-                color: Colors.black.withValues(alpha: 0.4),
-                shape: const CircleBorder(),
-                child: PopupMenuButton<String>(
-                  icon: const Icon(Icons.more_vert, color: Colors.white),
-                  tooltip: '',
-                  onOpened: () => Logger(
-                    'gacha.itemimage.zoom',
-                  ).info('menu open source=button'),
-                  onSelected: _onImageMenuSelected,
-                  itemBuilder: (_) => _imageMenuItems(l),
+              if (widget.showImageActions) ...[
+                Material(
+                  color: Colors.black.withValues(alpha: 0.4),
+                  shape: const CircleBorder(),
+                  child: PopupMenuButton<String>(
+                    icon: const Icon(Icons.more_vert, color: Colors.white),
+                    tooltip: '',
+                    onOpened: () => Logger(
+                      'gacha.itemimage.zoom',
+                    ).info('menu open source=button'),
+                    onSelected: _onImageMenuSelected,
+                    itemBuilder: (_) => _imageMenuItems(l),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 8),
+                const SizedBox(width: 8),
+              ],
               ValueListenableBuilder<Matrix4>(
                 valueListenable: _ctrl,
                 builder: (_, matrix, _) {
