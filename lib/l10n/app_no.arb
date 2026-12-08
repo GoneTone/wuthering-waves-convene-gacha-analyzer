@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Kunne ikke kopiere til utklippstavlen",
   "shareImageFailed": "Kunne ikke lage delingsbilde",
-  "shareImageGenerating": "Lager bilde...",
   "shareImagePreviewGenerating": "Lager forhåndsvisning...",
   "shareImagePreviewFailed": "Kunne ikke lage forhåndsvisning",
   "shareImagePreviewZoom": "Forstørr",

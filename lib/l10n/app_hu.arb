@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Nem sikerült a vágólapra másolni",
   "shareImageFailed": "Nem sikerült elkészíteni a megosztható képet",
-  "shareImageGenerating": "Kép készítése...",
   "shareImagePreviewGenerating": "Előnézet készítése...",
   "shareImagePreviewFailed": "Nem sikerült elkészíteni az előnézetet",
   "shareImagePreviewZoom": "Nagyítás",

@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Leikepöydälle kopioiminen epäonnistui",
   "shareImageFailed": "Jakokuvan luominen epäonnistui",
-  "shareImageGenerating": "Luodaan kuvaa...",
   "shareImagePreviewGenerating": "Luodaan esikatselua...",
   "shareImagePreviewFailed": "Esikatselun luominen epäonnistui",
   "shareImagePreviewZoom": "Suurenna",

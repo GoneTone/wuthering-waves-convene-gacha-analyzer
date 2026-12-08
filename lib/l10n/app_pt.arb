@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Não foi possível copiar para a área de transferência",
   "shareImageFailed": "Não foi possível gerar a imagem de partilha",
-  "shareImageGenerating": "A gerar imagem...",
   "shareImagePreviewGenerating": "A gerar pré-visualização...",
   "shareImagePreviewFailed": "Não foi possível gerar a pré-visualização",
   "shareImagePreviewZoom": "Ampliar",

@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Nie udało się skopiować do schowka",
   "shareImageFailed": "Nie udało się utworzyć obrazu do udostępnienia",
-  "shareImageGenerating": "Tworzenie obrazu...",
   "shareImagePreviewGenerating": "Tworzenie podglądu...",
   "shareImagePreviewFailed": "Nie udało się utworzyć podglądu",
   "shareImagePreviewZoom": "Powiększ",

@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Impossibile copiare negli appunti",
   "shareImageFailed": "Impossibile creare l'immagine da condividere",
-  "shareImageGenerating": "Creazione immagine...",
   "shareImagePreviewGenerating": "Creazione anteprima...",
   "shareImagePreviewFailed": "Impossibile creare l'anteprima",
   "shareImagePreviewZoom": "Ingrandisci",

@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Kunne ikke kopiere til udklipsholderen",
   "shareImageFailed": "Delingsbilledet kunne ikke oprettes",
-  "shareImageGenerating": "Opretter billede...",
   "shareImagePreviewGenerating": "Opretter forhåndsvisning...",
   "shareImagePreviewFailed": "Forhåndsvisningen kunne ikke oprettes",
   "shareImagePreviewZoom": "Forstør",

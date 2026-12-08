@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Не удалось скопировать в буфер обмена",
   "shareImageFailed": "Не удалось создать изображение",
-  "shareImageGenerating": "Создание изображения...",
   "shareImagePreviewGenerating": "Создание предпросмотра...",
   "shareImagePreviewFailed": "Не удалось создать предпросмотр",
   "shareImagePreviewZoom": "Увеличить",

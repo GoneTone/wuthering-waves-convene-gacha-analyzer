@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "No se pudo copiar al portapapeles",
   "shareImageFailed": "No se pudo generar la imagen",
-  "shareImageGenerating": "Generando imagen...",
   "shareImagePreviewGenerating": "Generando vista previa...",
   "shareImagePreviewFailed": "No se pudo generar la vista previa",
   "shareImagePreviewZoom": "Ampliar",

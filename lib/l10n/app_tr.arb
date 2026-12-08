@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Panoya kopyalanamadı",
   "shareImageFailed": "Paylaşım görseli oluşturulamadı",
-  "shareImageGenerating": "Görsel oluşturuluyor...",
   "shareImagePreviewGenerating": "Önizleme oluşturuluyor...",
   "shareImagePreviewFailed": "Önizleme oluşturulamadı",
   "shareImagePreviewZoom": "Büyüt",

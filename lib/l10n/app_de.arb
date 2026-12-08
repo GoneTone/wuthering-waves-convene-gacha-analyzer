@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Kopieren in die Zwischenablage fehlgeschlagen",
   "shareImageFailed": "Bild zum Teilen konnte nicht erstellt werden",
-  "shareImageGenerating": "Bild wird erstellt...",
   "shareImagePreviewGenerating": "Vorschau wird erstellt...",
   "shareImagePreviewFailed": "Vorschau konnte nicht erstellt werden",
   "shareImagePreviewZoom": "Vergrößern",

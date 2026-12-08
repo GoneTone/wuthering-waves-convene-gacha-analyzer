@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Det gick inte att kopiera till urklipp",
   "shareImageFailed": "Det gick inte att skapa delningsbilden",
-  "shareImageGenerating": "Skapar bild...",
   "shareImagePreviewGenerating": "Skapar förhandsvisning...",
   "shareImagePreviewFailed": "Det gick inte att skapa förhandsvisningen",
   "shareImagePreviewZoom": "Förstora",

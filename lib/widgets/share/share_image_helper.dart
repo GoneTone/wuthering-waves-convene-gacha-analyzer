@@ -88,6 +88,12 @@ Widget buildShareRenderTree({
   );
 }
 
+/// 取代 [generateAndShareImage] 預載物品圖片那一步的測試 seam；null 表示使用
+/// [preloadItemImages]。
+@visibleForTesting
+Future<Map<int, ui.Image>> Function(Iterable<GachaRecord> records)?
+shareImagePreloadOverride;
+
 /// 跑完整分享圖流程。[buildCard] 收已載入的 icon、選項，回傳 ShareCard。
 /// 分享圖寬固定為 [kShareCardWidth]、高隨內容自適應（底部不留白、不裁切）；
 /// [suggestedName] 完整建議檔名（含時間戳）。
@@ -106,45 +112,71 @@ Future<void> generateAndShareImage({
   final itemImageIndex = container.read(itemImageIndexProvider);
   final cacheDir = container.read(itemImageCacheDirProvider);
 
-  /// 依 [options] 預載並渲染 PNG；每次都重新預載、結束時自行 dispose，
-  /// 關閉視窗時仍在跑的渲染也只會釋放自己的資源。
-  Future<Uint8List> render(ShareImageOptions options) async {
+  /// 本次視窗共用的 icon 與預載圖片；載入失敗時清掉，重試時重新載入。
+  Future<({ui.Image icon, Map<int, ui.Image> preloaded})>? assets;
+
+  /// 正在跑的渲染；視窗關閉後要等它結束才能釋放 [assets]。
+  Future<Uint8List>? inFlight;
+
+  /// 視窗是否已關閉；關閉動畫期間視窗仍可能要求渲染，一律拒絕。
+  var closed = false;
+
+  /// 載入 icon 與物品圖片；失敗時釋放已載入的 icon 並清掉 [assets]。
+  Future<({ui.Image icon, Map<int, ui.Image> preloaded})> loadAssets() async {
     ui.Image? icon;
-    Map<int, ui.Image>? preloaded;
     try {
       icon = await loadAppIconImage();
-      preloaded = await preloadItemImages(
-        index: itemImageIndex,
-        cacheDir: cacheDir,
-        records: recordsForPreload,
-      );
-      return await renderWidgetToPng(
-        buildShareRenderTree(
-          card: PreloadedItemImages(
-            images: preloaded,
-            child: buildCard(icon, options),
-          ),
-          brightness: options.brightness,
-          locale: locale,
-          container: container,
-        ),
-        width: kShareCardWidth,
-      );
-    } finally {
+      final preloaded =
+          await (shareImagePreloadOverride?.call(recordsForPreload) ??
+              preloadItemImages(
+                index: itemImageIndex,
+                cacheDir: cacheDir,
+                records: recordsForPreload,
+              ));
+      return (icon: icon, preloaded: preloaded);
+    } catch (_) {
       icon?.dispose();
-      if (preloaded != null) disposePreloadedItemImages(preloaded);
+      assets = null;
+      rethrow;
     }
   }
 
-  final selection = await showShareImageDialog(
-    context,
-    initialBrightness: brightness,
-    render: render,
-    suggestedName: suggestedName,
-  );
-  if (selection == null || !context.mounted) return;
+  /// 依 [options] 渲染預覽 PNG，第一次呼叫時才載入 [assets]。
+  Future<Uint8List> renderPreview(ShareImageOptions options) async {
+    if (closed) throw StateError('share image dialog already closed');
+    final tag =
+        'brightness=${options.brightness.name} '
+        'showFullUid=${options.showFullUid}';
+    _log.info('preview render start $tag');
+    final sw = Stopwatch()..start();
+    final loaded = await (assets ??= loadAssets());
+    final png = await renderWidgetToPng(
+      buildShareRenderTree(
+        card: PreloadedItemImages(
+          images: loaded.preloaded,
+          child: buildCard(loaded.icon, options),
+        ),
+        brightness: options.brightness,
+        locale: locale,
+        container: container,
+      ),
+      width: kShareCardWidth,
+    );
+    _log.info(
+      'preview rendered $tag ms=${sw.elapsedMilliseconds} bytes=${png.length}',
+    );
+    return png;
+  }
 
   try {
+    final selection = await showShareImageDialog(
+      context,
+      initialBrightness: brightness,
+      render: (options) => inFlight = renderPreview(options),
+      suggestedName: suggestedName,
+    );
+    closed = true;
+    if (selection == null || !context.mounted) return;
     await deliverShareImage(
       context: context,
       l: l,
@@ -160,6 +192,14 @@ Future<void> generateAndShareImage({
       success: false,
       message: l.shareImageFailed,
     );
+  } finally {
+    // 失敗已由設定視窗記錄，這裡只等它結束。
+    await inFlight?.then<void>((_) {}, onError: (_) {});
+    final loaded = await assets;
+    if (loaded != null) {
+      loaded.icon.dispose();
+      disposePreloadedItemImages(loaded.preloaded);
+    }
   }
 }
 

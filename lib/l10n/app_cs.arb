@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Kopírování do schránky selhalo",
   "shareImageFailed": "Obrázek ke sdílení se nepodařilo vytvořit",
-  "shareImageGenerating": "Vytváření obrázku...",
   "shareImagePreviewGenerating": "Vytváření náhledu...",
   "shareImagePreviewFailed": "Náhled se nepodařilo vytvořit",
   "shareImagePreviewZoom": "Zvětšit",

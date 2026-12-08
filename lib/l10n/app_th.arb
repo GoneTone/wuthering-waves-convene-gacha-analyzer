@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "คัดลอกไปยังคลิปบอร์ดไม่สำเร็จ",
   "shareImageFailed": "สร้างรูปสำหรับแชร์ไม่สำเร็จ",
-  "shareImageGenerating": "กำลังสร้างรูป...",
   "shareImagePreviewGenerating": "กำลังสร้างตัวอย่าง...",
   "shareImagePreviewFailed": "สร้างตัวอย่างไม่สำเร็จ",
   "shareImagePreviewZoom": "ขยาย",

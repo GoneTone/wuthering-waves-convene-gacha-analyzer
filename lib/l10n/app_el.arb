@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Η αντιγραφή στο πρόχειρο απέτυχε",
   "shareImageFailed": "Η δημιουργία εικόνας κοινοποίησης απέτυχε",
-  "shareImageGenerating": "Δημιουργία εικόνας...",
   "shareImagePreviewGenerating": "Δημιουργία προεπισκόπησης...",
   "shareImagePreviewFailed": "Η δημιουργία προεπισκόπησης απέτυχε",
   "shareImagePreviewZoom": "Μεγέθυνση",

@@ -804,7 +804,6 @@
   },
   "shareImageCopyFailed": "Failed to copy to clipboard",
   "shareImageFailed": "Failed to generate share image",
-  "shareImageGenerating": "Generating image...",
   "shareImagePreviewGenerating": "Generating preview...",
   "shareImagePreviewFailed": "Failed to generate preview",
   "shareImagePreviewZoom": "Enlarge",
