@@ -4,6 +4,8 @@
 
 App 內的更新日誌（「新版本」與「目前版本」對話框共用的 `ReleaseNotesContent`）照原樣顯示 GitHub release body 的「下載 Download」段落，兩個平台都看得到 Windows 與 Google Play 兩個徽章。使用者已經在用自己平台的版本，而且兩邊都有 App 內更新，所以同平台的徽章是多餘的。另外，Windows 徽章直接連到 `.exe` 安裝檔，在 Android 上點了只會下載一個不能用的檔案。
 
+鳴潮與原神兩個專案的程式碼結構相同（同一份 `release_notes_content.dart`、同樣的徽章寫法），兩邊要同步修改，並各自開分支、各自提交。
+
 ## 目標／非目標／反目標
 
 - 目標：Windows 上不顯示 Windows 徽章；Android 上不顯示 Google Play 徽章，以及只跟 Play 徽章有關的審核提示和商標聲明。
@@ -41,7 +43,7 @@ App 內的更新日誌（「新版本」與「目前版本」對話框共用的 
   - Windows：沒有 `.exe` 徽章；Play 徽章、提示框和商標聲明都在。
   - Android：沒有 Play 徽章、提示框和商標聲明；Windows 徽章的連結是 release 頁。
   - 兩個平台都要確認：正文中的 Play 純文字連結仍在。
-- `fvm dart format lib/ test/`、`fvm flutter analyze`、`fvm flutter test` 全部通過。
+- 兩個專案都要跑 `fvm dart format lib/ test/`、`fvm flutter analyze`、`fvm flutter test`，並全部通過。
 
 ## 留給實作者
 
@@ -51,4 +53,4 @@ App 內的更新日誌（「新版本」與「目前版本」對話框共用的 
 ## 我做的判斷（未逐條確認）
 
 - Android 上一併移除 `<sub>` 商標聲明，理由是 Play 徽章不顯示後，這行就沒有意義了（使用者已同意設計摘要）。
-- 只改本專案；原神姐妹專案是否同步之後再議。
+- 實作內容在兩個專案間完全相同，只有 fixture 名稱（鳴潮 `releaseBodyV1110`／原神 `releaseBodyV190`）和 package 名稱不同。

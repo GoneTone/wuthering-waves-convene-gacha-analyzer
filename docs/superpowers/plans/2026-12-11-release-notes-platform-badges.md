@@ -6,6 +6,8 @@
 
 **Architecture:** 在 `releaseNotesHtml()` 轉成 DOM 後加一道 `_adaptDownloadBadges` 處理；平台與 release 頁網址由 `ReleaseNotesContent`（改成 `ConsumerWidget`，讀 `isAndroidProvider`）傳入。
 
+鳴潮（`E:\IdeaProjects\wuthering-waves-convene-gacha-analyzer`）做 Task 1；原神（`E:\IdeaProjects\genshin_impact_wish_gacha_analyzer`）做 Task 2，把同一份改動移植過去。
+
 **Tech Stack:** Flutter、`package:html` DOM、flutter_riverpod、flutter_test。
 
 **Spec:** `docs/superpowers/specs/2026-12-11-release-notes-platform-badges-design.md`
@@ -149,3 +151,29 @@ git commit -m "feat(release-notes): hide same-platform download badges and retar
 ```
 
 （commit message 結尾加上 `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`）
+
+### Task 2: 移植到原神專案
+
+**Files（皆在 `E:\IdeaProjects\genshin_impact_wish_gacha_analyzer`）:**
+- Modify: `lib/widgets/dialogs/release_notes_content.dart`
+- Test: `test/widgets/dialogs/release_notes_content_test.dart`
+- Create: `docs/superpowers/specs/2026-12-11-release-notes-platform-badges-design.md`、`docs/superpowers/plans/2026-12-11-release-notes-platform-badges.md`（從鳴潮複製）
+
+**Interfaces:**
+- Consumes: Task 1 完成後的鳴潮版 `releaseNotesHtml`、`_adaptDownloadBadges`、`ReleaseNotesContent`，以及新增的測試。
+- Produces: 與 Task 1 相同的簽名。
+
+與鳴潮的差異只有以下幾處，其餘照搬：
+
+| 項目 | 鳴潮 | 原神 |
+|---|---|---|
+| package | `wuthering_waves_convene_gacha_analyzer` | `genshin_impact_wish_gacha_analyzer` |
+| fixture | `releaseBodyV1110` | `releaseBodyV190` |
+| 測試 `exe` | `.../v1.11.0/Wuthering_Waves_Convene_Gacha_Analyzer-Setup-1.11.0.exe` | `.../v1.9.0/Genshin_Impact_Wish_Gacha_Analyzer-Setup-1.9.0.exe` |
+| 測試 `play` | `...?id=tw.reh.wuwa.gacha` | `...?id=tw.reh.genshin.gacha` |
+
+- [ ] **Step 1: 在原神 repo 從 `master` 開分支 `feat/release-notes-platform-badges`，並複製 spec 與 plan**
+- [ ] **Step 2: 依上表移植 Task 1 新增和修改的測試，執行後確認編譯失敗（同 Task 1 Step 2）**
+- [ ] **Step 3: 移植 Task 1 的實作**
+- [ ] **Step 4: 執行全套品質檢查（同 Task 1 Step 5），結束碼為 0**
+- [ ] **Step 5: Commit**（docs 一個 commit、實作一個 commit，message 與鳴潮相同）
