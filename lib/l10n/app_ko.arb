@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "정보",
-  "settingsOtherGamesTitle": "다른 게임용 버전",
-  "settingsOtherGamesGenshin": "원신",
-  "settingsOtherGamesFuture": "앞으로 더 많은 게임을 지원할 수도 있습니다...",
   "gameNameWuwa": "명조: 워더링 웨이브 튜닝 분석기",
   "gameNameGenshin": "원신 기원 분석기",
   "gameVersionsTitle": "모든 게임 버전",

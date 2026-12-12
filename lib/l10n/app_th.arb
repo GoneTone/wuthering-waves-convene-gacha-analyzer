@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "เกี่ยวกับ",
-  "settingsOtherGamesTitle": "เวอร์ชันสำหรับเกมอื่น",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "อาจรองรับเกมอื่นเพิ่มเติมในอนาคต...",
   "gameNameWuwa": "ตัววิเคราะห์การอัญเชิญ Wuthering Waves",
   "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
   "gameVersionsTitle": "เวอร์ชันเกมทั้งหมด",

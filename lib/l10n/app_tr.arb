@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Hakkında",
-  "settingsOtherGamesTitle": "Diğer Oyunlar İçin Sürümler",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Gelecekte daha fazla oyun desteklenebilir...",
   "gameNameWuwa": "Wuthering Waves Çağrı Analizcisi",
   "gameNameGenshin": "Genshin Impact Dilek Analizcisi",
   "gameVersionsTitle": "Tüm Oyun Sürümleri",

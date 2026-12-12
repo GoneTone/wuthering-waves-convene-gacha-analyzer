@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "このツールについて",
-  "settingsOtherGamesTitle": "他のゲーム向けバージョン",
-  "settingsOtherGamesGenshin": "原神",
-  "settingsOtherGamesFuture": "今後、対応ゲームが増える可能性があります...",
   "gameNameWuwa": "鳴潮集音分析ツール",
   "gameNameGenshin": "原神祈願分析ツール",
   "gameVersionsTitle": "すべてのゲームバージョン",

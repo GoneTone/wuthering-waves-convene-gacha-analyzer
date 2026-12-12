@@ -460,9 +460,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "关于",
-  "settingsOtherGamesTitle": "其他游戏版本",
-  "settingsOtherGamesGenshin": "原神",
-  "settingsOtherGamesFuture": "未来可能新增更多游戏...",
   "gameNameWuwa": "鸣潮唤取卡池分析",
   "gameNameGenshin": "原神祈愿卡池分析",
   "gameVersionsTitle": "所有游戏版本",

@@ -1458,7 +1458,7 @@ void main() {
       final handle = tester.ensureSemantics();
       expect(
         tester.getSemantics(find.byKey(entry)),
-        containsSemantics(
+        isSemantics(
           label: l.gameVersionsTitle,
           isButton: true,
           hasTapAction: true,

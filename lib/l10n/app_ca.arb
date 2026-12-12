@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Quant a",
-  "settingsOtherGamesTitle": "Versions per a altres jocs",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "En el futur potser s'admetran més jocs...",
   "gameNameWuwa": "Analitzador de convocacions de Wuthering Waves",
   "gameNameGenshin": "Analitzador de Wish Gacha de Genshin Impact",
   "gameVersionsTitle": "Totes les versions de jocs",

@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "О апликацији",
-  "settingsOtherGamesTitle": "Верзије за друге игре",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "У будућности би могле бити подржане и друге игре...",
   "gameNameWuwa": "Анализатор сазива за Wuthering Waves",
   "gameNameGenshin": "Анализатор Wish за Genshin Impact",
   "gameVersionsTitle": "Све верзије игара",

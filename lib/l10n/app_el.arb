@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Σχετικά",
-  "settingsOtherGamesTitle": "Εκδόσεις για άλλα παιχνίδια",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Ίσως υποστηριχθούν περισσότερα παιχνίδια στο μέλλον...",
   "gameNameWuwa": "Αναλυτής Convene για Wuthering Waves",
   "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
   "gameVersionsTitle": "Όλες οι εκδόσεις παιχνιδιών",

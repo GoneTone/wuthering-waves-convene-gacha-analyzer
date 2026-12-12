@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Про застосунок",
-  "settingsOtherGamesTitle": "Версії для інших ігор",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Можливо, згодом з’являться й інші ігри...",
   "gameNameWuwa": "Аналізатор скликань Wuthering Waves",
   "gameNameGenshin": "Аналізатор Wish для Genshin Impact",
   "gameVersionsTitle": "Усі версії для ігор",

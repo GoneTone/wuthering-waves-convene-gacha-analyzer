@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "À propos",
-  "settingsOtherGamesTitle": "Versions pour d'autres jeux",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "D'autres jeux seront peut-être pris en charge à l'avenir...",
   "gameNameWuwa": "Wuthering Waves – Analyseur de Convier",
   "gameNameGenshin": "Analyse des vœux Genshin Impact",
   "gameVersionsTitle": "Toutes les versions de jeux",

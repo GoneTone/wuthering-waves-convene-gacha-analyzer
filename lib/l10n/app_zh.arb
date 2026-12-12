@@ -360,9 +360,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "關於",
-  "settingsOtherGamesTitle": "其他遊戲版本",
-  "settingsOtherGamesGenshin": "原神",
-  "settingsOtherGamesFuture": "未來可能新增更多遊戲...",
   "gameNameWuwa": "鳴潮喚取卡池分析",
   "@gameNameWuwa": {
     "description": "Localized name of the Wuthering Waves Convene Gacha Analyzer app (same as that app's appName)."

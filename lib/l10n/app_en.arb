@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "About",
-  "settingsOtherGamesTitle": "Versions for Other Games",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "More games may be supported in the future...",
   "gameNameWuwa": "Wuthering Waves Convene Gacha Analyzer",
   "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
   "gameVersionsTitle": "All Game Versions",

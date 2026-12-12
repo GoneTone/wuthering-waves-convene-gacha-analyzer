@@ -464,9 +464,6 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "حول",
-  "settingsOtherGamesTitle": "إصدارات لألعاب أخرى",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "قد ندعم ألعابًا أخرى مستقبلًا...",
   "gameNameWuwa": "محلل استدعاءات Wuthering Waves",
   "gameNameGenshin": "محلل سحوبات Genshin Impact Wish",
   "gameVersionsTitle": "جميع إصدارات الألعاب",
