@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Over",
-  "settingsOtherGamesTitle": "Versies voor andere games",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Mogelijk volgen er in de toekomst meer games...",
+  "gameNameWuwa": "Wuthering Waves Convene Gacha Analyzer",
+  "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
+  "gameVersionsTitle": "Alle gameversies",
+  "gameVersionsSubtitle": "Gacha-analysetools voor verschillende games, van dezelfde ontwikkelaar. Elke app bewaart zijn eigen gegevens.",
+  "gameVersionsCurrent": "Momenteel in gebruik",
+  "gameVersionsInUse": "In gebruik",
+  "gameVersionsOthers": "Andere versies",
+  "gameVersionsDeviceNote": "Installatiestatus geldt voor dit apparaat",
+  "gameVersionsInstalled": "Geïnstalleerd",
+  "gameVersionsNotInstalled": "Niet geïnstalleerd",
+  "gameVersionsOpen": "Openen",
+  "gameVersionsOpenFailed": "Kan niet worden geopend. De app is mogelijk verwijderd.",
+  "gameVersionsSettingsHint": "Bekijk onze versies voor andere games: download ze of open ze direct.",
+  "gameVersionsFuture": "Mogelijk volgen er in de toekomst meer games...",
   "settingsAboutVersion": "Versie {version}",
   "@settingsAboutVersion": {
     "placeholders": {

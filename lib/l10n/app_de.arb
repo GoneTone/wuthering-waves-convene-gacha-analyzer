@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Über",
-  "settingsOtherGamesTitle": "Versionen für andere Spiele",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Weitere Spiele werden eventuell künftig unterstützt...",
+  "gameNameWuwa": "Wuthering Waves Zusammenrufen-Analyse",
+  "gameNameGenshin": "Genshin Impact Gebets-Analyse",
+  "gameVersionsTitle": "Alle Spielversionen",
+  "gameVersionsSubtitle": "Gacha-Analyse-Tools für verschiedene Spiele vom selben Entwickler. Jede App speichert ihre eigenen Daten.",
+  "gameVersionsCurrent": "Aktuell in Verwendung",
+  "gameVersionsInUse": "In Verwendung",
+  "gameVersionsOthers": "Andere Versionen",
+  "gameVersionsDeviceNote": "Installationsstatus bezieht sich auf dieses Gerät",
+  "gameVersionsInstalled": "Installiert",
+  "gameVersionsNotInstalled": "Nicht installiert",
+  "gameVersionsOpen": "Öffnen",
+  "gameVersionsOpenFailed": "Konnte nicht geöffnet werden. Die App wurde möglicherweise deinstalliert.",
+  "gameVersionsSettingsHint": "Versionen für andere Spiele ansehen und herunterladen oder direkt öffnen.",
+  "gameVersionsFuture": "Weitere Spiele werden eventuell künftig unterstützt...",
   "settingsAboutVersion": "Version {version}",
   "@settingsAboutVersion": {
     "placeholders": {

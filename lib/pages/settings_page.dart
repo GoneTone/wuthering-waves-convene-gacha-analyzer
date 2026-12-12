@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:http/http.dart' as http;
 import 'package:logging/logging.dart';
 
@@ -52,7 +53,6 @@ import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/current_r
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/export_result_dialog.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/dialogs/platform_picker_dialog.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/game_dir_picker.dart';
-import 'package:wuthering_waves_convene_gacha_analyzer/widgets/other_game_versions.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/page_header.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/widgets/translator_text.dart';
 
@@ -548,7 +548,22 @@ class _AboutContent extends ConsumerWidget {
             ),
           ],
         ),
-        const OtherGameVersions(),
+        const SizedBox(height: AppSpacing.l),
+        const Divider(height: 1),
+        const SizedBox(height: AppSpacing.l),
+        OutlinedButton.icon(
+          key: const ValueKey('settings.gameVersionsButton'),
+          onPressed: () => context.go('/games'),
+          icon: const Icon(Icons.swap_horiz, size: 18),
+          label: Text(l.gameVersionsTitle),
+        ),
+        const SizedBox(height: AppSpacing.xs),
+        Text(
+          l.gameVersionsSettingsHint,
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.gacha.textMuted,
+          ),
+        ),
       ],
     );
   }

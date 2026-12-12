@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "О апликацији",
-  "settingsOtherGamesTitle": "Верзије за друге игре",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "У будућности би могле бити подржане и друге игре...",
+  "gameNameWuwa": "Анализатор сазива за Wuthering Waves",
+  "gameNameGenshin": "Анализатор Wish за Genshin Impact",
+  "gameVersionsTitle": "Све верзије игара",
+  "gameVersionsSubtitle": "Алатке за анализу гаче за различите игре од истог програмера. Свака апликација чува своје податке.",
+  "gameVersionsCurrent": "Тренутно се користи",
+  "gameVersionsInUse": "У употреби",
+  "gameVersionsOthers": "Друге верзије",
+  "gameVersionsDeviceNote": "Статус инсталације важи за овај уређај",
+  "gameVersionsInstalled": "Инсталирано",
+  "gameVersionsNotInstalled": "Није инсталирано",
+  "gameVersionsOpen": "Отвори",
+  "gameVersionsOpenFailed": "Отварање није успело. Апликација је можда деинсталирана.",
+  "gameVersionsSettingsHint": "Погледајте наше верзије за друге игре: преузмите их или их отворите директно.",
+  "gameVersionsFuture": "У будућности би могле бити подржане и друге игре...",
   "settingsAboutVersion": "Верзија {version}",
   "@settingsAboutVersion": {
     "placeholders": {

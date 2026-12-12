@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Acerca de",
-  "settingsOtherGamesTitle": "Versões para outros jogos",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Mais jogos poderão ser suportados no futuro...",
+  "gameNameWuwa": "Analisador de Invocações de Wuthering Waves",
+  "gameNameGenshin": "Analisador de Orações de Genshin Impact",
+  "gameVersionsTitle": "Todas as versões de jogos",
+  "gameVersionsSubtitle": "Ferramentas de análise de gacha para vários jogos, do mesmo programador. Cada app guarda os seus próprios dados.",
+  "gameVersionsCurrent": "Em utilização agora",
+  "gameVersionsInUse": "Em utilização",
+  "gameVersionsOthers": "Outras versões",
+  "gameVersionsDeviceNote": "Estado de instalação neste dispositivo",
+  "gameVersionsInstalled": "Instalada",
+  "gameVersionsNotInstalled": "Não instalada",
+  "gameVersionsOpen": "Abrir",
+  "gameVersionsOpenFailed": "Não foi possível abrir. Pode ter sido desinstalada.",
+  "gameVersionsSettingsHint": "Veja as nossas versões para outros jogos: transfira-as ou abra-as diretamente.",
+  "gameVersionsFuture": "Mais jogos poderão ser suportados no futuro...",
   "settingsAboutVersion": "Versão {version}",
   "@settingsAboutVersion": {
     "placeholders": {

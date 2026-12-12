@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "このツールについて",
-  "settingsOtherGamesTitle": "他のゲーム向けバージョン",
-  "settingsOtherGamesGenshin": "原神",
-  "settingsOtherGamesFuture": "今後、対応ゲームが増える可能性があります...",
+  "gameNameWuwa": "鳴潮集音分析ツール",
+  "gameNameGenshin": "原神祈願分析ツール",
+  "gameVersionsTitle": "すべてのゲームバージョン",
+  "gameVersionsSubtitle": "同じ開発者が制作した各ゲームのガチャ分析ツールです。データはそれぞれ独立しています。",
+  "gameVersionsCurrent": "使用中のアプリ",
+  "gameVersionsInUse": "使用中",
+  "gameVersionsOthers": "その他のバージョン",
+  "gameVersionsDeviceNote": "インストール状況はこのデバイスでの状態です",
+  "gameVersionsInstalled": "インストール済み",
+  "gameVersionsNotInstalled": "未インストール",
+  "gameVersionsOpen": "開く",
+  "gameVersionsOpenFailed": "開けませんでした。アンインストールされた可能性があります。",
+  "gameVersionsSettingsHint": "他のゲーム向けバージョンを確認し、ダウンロードまたは直接開けます。",
+  "gameVersionsFuture": "今後、対応ゲームが増える可能性があります...",
   "settingsAboutVersion": "バージョン {version}",
   "@settingsAboutVersion": {
     "placeholders": {

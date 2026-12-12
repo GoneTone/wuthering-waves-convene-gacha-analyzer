@@ -73,6 +73,8 @@
              比對套件名稱開頭（wuwa_game_package.dart），不需要 QUERY_ALL_PACKAGES。 -->
         <package android:name="com.kurogame.wutheringwaves.global"/>
         <package android:name="com.kurogame.wutheringwaves.samsung"/>
+        <!-- 「所有遊戲版本」頁偵測與開啟同一位開發者的其他 App（SisterAppsChannel）。 -->
+        <package android:name="tw.reh.genshin.gacha"/>
         <intent>
             <action android:name="android.intent.action.MAIN"/>
             <category android:name="android.intent.category.LAUNCHER"/>

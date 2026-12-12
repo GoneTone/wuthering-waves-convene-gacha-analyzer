@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "O aplikaci",
-  "settingsOtherGamesTitle": "Verze pro další hry",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "V budoucnu mohou přibýt další hry...",
+  "gameNameWuwa": "Analyzátor přivolání Wuthering Waves",
+  "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
+  "gameVersionsTitle": "Všechny verze her",
+  "gameVersionsSubtitle": "Nástroje pro analýzu gacha pro různé hry od stejného vývojáře. Každá aplikace má vlastní data.",
+  "gameVersionsCurrent": "Právě používaná",
+  "gameVersionsInUse": "Používá se",
+  "gameVersionsOthers": "Další verze",
+  "gameVersionsDeviceNote": "Stav instalace na tomto zařízení",
+  "gameVersionsInstalled": "Nainstalováno",
+  "gameVersionsNotInstalled": "Nenainstalováno",
+  "gameVersionsOpen": "Otevřít",
+  "gameVersionsOpenFailed": "Nepodařilo se otevřít. Aplikace mohla být odinstalována.",
+  "gameVersionsSettingsHint": "Prohlédněte si naše verze pro další hry: stáhněte je nebo je rovnou otevřete.",
+  "gameVersionsFuture": "V budoucnu mohou přibýt další hry...",
   "settingsAboutVersion": "Verze {version}",
   "@settingsAboutVersion": {
     "placeholders": {

@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Σχετικά",
-  "settingsOtherGamesTitle": "Εκδόσεις για άλλα παιχνίδια",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Ίσως υποστηριχθούν περισσότερα παιχνίδια στο μέλλον...",
+  "gameNameWuwa": "Αναλυτής Convene για Wuthering Waves",
+  "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
+  "gameVersionsTitle": "Όλες οι εκδόσεις παιχνιδιών",
+  "gameVersionsSubtitle": "Εργαλεία ανάλυσης gacha για διάφορα παιχνίδια από τον ίδιο προγραμματιστή. Κάθε εφαρμογή κρατά τα δικά της δεδομένα.",
+  "gameVersionsCurrent": "Σε χρήση τώρα",
+  "gameVersionsInUse": "Σε χρήση",
+  "gameVersionsOthers": "Άλλες εκδόσεις",
+  "gameVersionsDeviceNote": "Η κατάσταση εγκατάστασης αφορά αυτή τη συσκευή",
+  "gameVersionsInstalled": "Εγκατεστημένη",
+  "gameVersionsNotInstalled": "Μη εγκατεστημένη",
+  "gameVersionsOpen": "Άνοιγμα",
+  "gameVersionsOpenFailed": "Δεν ήταν δυνατό το άνοιγμα. Ίσως έχει απεγκατασταθεί.",
+  "gameVersionsSettingsHint": "Δείτε τις εκδόσεις μας για άλλα παιχνίδια: κατεβάστε τες ή ανοίξτε τες απευθείας.",
+  "gameVersionsFuture": "Ίσως υποστηριχθούν περισσότερα παιχνίδια στο μέλλον...",
   "settingsAboutVersion": "Έκδοση {version}",
   "@settingsAboutVersion": {
     "placeholders": {

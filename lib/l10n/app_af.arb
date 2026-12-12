@@ -464,9 +464,20 @@
     "description": "One-line explanation shown above the ad privacy options button."
   },
   "settingsAbout": "Meer oor",
-  "settingsOtherGamesTitle": "Weergawes vir ander speletjies",
-  "settingsOtherGamesGenshin": "Genshin Impact",
-  "settingsOtherGamesFuture": "Meer speletjies word dalk in die toekoms ondersteun...",
+  "gameNameWuwa": "Wuthering Waves Convene-ontleder",
+  "gameNameGenshin": "Genshin Impact Wish Gacha Analyzer",
+  "gameVersionsTitle": "Alle speletjieweergawes",
+  "gameVersionsSubtitle": "Gacha-ontledingshulpmiddels vir verskillende speletjies deur dieselfde ontwikkelaar. Elke app hou sy eie data.",
+  "gameVersionsCurrent": "Tans in gebruik",
+  "gameVersionsInUse": "In gebruik",
+  "gameVersionsOthers": "Ander weergawes",
+  "gameVersionsDeviceNote": "Installeerstatus geld vir hierdie toestel",
+  "gameVersionsInstalled": "Geïnstalleer",
+  "gameVersionsNotInstalled": "Nie geïnstalleer nie",
+  "gameVersionsOpen": "Maak oop",
+  "gameVersionsOpenFailed": "Kon nie oopmaak nie. Dit is dalk gedeïnstalleer.",
+  "gameVersionsSettingsHint": "Sien ons weergawes vir ander speletjies: laai af of maak direk oop.",
+  "gameVersionsFuture": "Meer speletjies word dalk in die toekoms ondersteun...",
   "settingsAboutVersion": "Weergawe {version}",
   "@settingsAboutVersion": {
     "placeholders": {
