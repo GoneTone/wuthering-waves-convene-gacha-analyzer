@@ -1326,7 +1326,11 @@
   "progressRetentionGapHint": "⚠ Δεν έχουν ενημερωθεί για πάνω από 6 μήνες: {names}. Το παιχνίδι διατηρεί μόνο τις εγγραφές των τελευταίων 6 μηνών, οπότε ενδέχεται να λείπουν εγγραφές από το ενδιάμεσο διάστημα.",
   "@progressRetentionGapHint": {
     "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
-    "placeholders": { "names": { "type": "String" } }
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
   },
   "actionSetupLogAccess": "Ρύθμιση",
   "@actionSetupLogAccess": {
