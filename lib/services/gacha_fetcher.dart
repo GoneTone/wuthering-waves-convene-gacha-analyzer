@@ -22,12 +22,12 @@ class GachaApiException implements Exception {
   String toString() => 'GachaApiException(code=$code, $message)';
 }
 
-/// 單一 cardPoolType 的整池全歷史回應（鳴潮 API 無分頁，一次回傳整池）。
+/// 單一 cardPoolType 的整池回應（鳴潮 API 無分頁，一次回傳整池，但只含約 6 個月內的紀錄）。
 class FetchedPoolResult {
-  /// 建立 [FetchedPoolResult]，[records] 為該池由新到舊的全歷史。
+  /// 建立 [FetchedPoolResult]，[records] 為該池由新到舊、約 6 個月內的紀錄。
   const FetchedPoolResult(this.records);
 
-  /// 該池全歷史紀錄（依 API 回傳順序：由新到舊）。
+  /// 該池約 6 個月內的紀錄（依 API 回傳順序：由新到舊）。
   final List<GachaRecord> records;
 }
 
@@ -48,10 +48,10 @@ class GachaFetcher {
   /// Logger 實例（gacha 抓取）。
   static final _log = Logger('gacha.fetcher');
 
-  /// 單池全歷史可能上千筆，超過此長度改用 [compute] 在 isolate 解析避免卡 UI。
+  /// 單池紀錄可能上千筆，超過此長度改用 [compute] 在 isolate 解析避免卡 UI。
   static const _isolateDecodeThreshold = 50 * 1024;
 
-  /// 抓單一 [cardPoolType] 的整池全歷史。
+  /// 抓單一 [cardPoolType] 的整池紀錄（約 6 個月內）。
   ///
   /// 對 [endpoint] 發 POST，body 為 `cred.toRequestBody(cardPoolType)` 的 JSON。
   /// 回應 `{code,message,data[]}`：`code==0` → 取 `data`（空 = 空池，正常）；

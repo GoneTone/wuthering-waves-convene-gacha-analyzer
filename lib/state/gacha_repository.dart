@@ -920,7 +920,7 @@ class GachaRepository extends Notifier<GachaState> {
     await _startClientLogWatch();
   }
 
-  /// 依序拉取 12 個 cardPoolType 的整池全歷史，合併存檔。
+  /// 依序拉取 12 個 cardPoolType 的整池紀錄（約 6 個月內），合併存檔。
   ///
   /// 逐池容錯：單池 `code!=0` 保留舊資料、記入 `failed` 後繼續（最終以
   /// `UpdateCompleted.failedBanners` 顯示部分失敗紅字）；**12 池全失敗** → 丟

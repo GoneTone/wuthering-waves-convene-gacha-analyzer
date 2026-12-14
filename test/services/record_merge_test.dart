@@ -114,11 +114,30 @@ void main() {
       expect(merged.map((e) => e.resourceId), [40, 20, 10, 5]);
     });
 
-    test('anchor 在 fresh 找不到（換服/清號）→ 以 fresh 完整取代', () {
+    test('超過 API 保留期未更新（fresh 與 existing 不重疊）→ 舊紀錄全數保留', () {
+      // existing 最新一筆已超出官方 6 個月範圍，fresh 只含其後的新抽。
       final old3 = [r(30, sec: 30), r(20, sec: 20), r(10, sec: 10)];
-      final fresh = [r(900, sec: 9), r(800, sec: 8)];
+      final fresh = [r(900, sec: 50), r(800, sec: 40)];
       final merged = mergeOrderedRecords(fresh, old3);
-      expect(merged.map((e) => e.resourceId), [900, 800]);
+      expect(merged.map((e) => e.resourceId), [900, 800, 30, 20, 10]);
+    });
+
+    test('existing 頂端為匯入的合成 id（anchor 對不上）→ 不覆蓋、合成筆由真實 id 取代', () {
+      final old3 = [
+        r(syntheticResourceIdForName('A'), name: 'A', sec: 30),
+        r(20, sec: 20),
+        r(10, sec: 10),
+        r(5, sec: 5),
+      ];
+      // fresh 不含 sec=5（已超出保留期），sec=30 那筆帶真實 id。
+      final fresh = [
+        r(40, sec: 40),
+        r(77, name: 'A', sec: 30),
+        r(20, sec: 20),
+        r(10, sec: 10),
+      ];
+      final merged = mergeOrderedRecords(fresh, old3);
+      expect(merged.map((e) => e.resourceId), [40, 77, 20, 10, 5]);
     });
 
     test('existing 僅一筆、anchor 帶內同批重複，新頂端正確接上且重複不重算', () {

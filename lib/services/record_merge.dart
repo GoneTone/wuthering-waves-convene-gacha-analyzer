@@ -21,15 +21,16 @@ bool recordsEqual(GachaRecord a, GachaRecord b) =>
     a.qualityLevel == b.qualityLevel &&
     a.count == b.count;
 
-/// 比較 [fresh]（API 回的整池全歷史，由新到舊）與 [existing]（舊存檔，由新到舊），
+/// 比較 [fresh]（API 回的整池紀錄，只含約 6 個月內，由新到舊）與 [existing]（舊存檔，由新到舊），
 /// 回傳合併後的完整有序清單。
 ///
 /// 演算法：以 existing 開頭連續 N 筆作 anchor，在 fresh 找到對齊的連續子序列起點，
 /// 取「fresh 對齊點之前的新筆」拼上「existing 全部」。
 /// 邊界（皆有測試）：
 /// - existing 空 → 回 fresh；fresh 空 → 回 existing。
-/// - anchor 在 fresh 找不到（換服/清號/recordId 指向別帳號）→ 以 fresh 完整取代並
-///   log warning（不靜默拼接，避免污染存檔）。
+/// - anchor 在 fresh 找不到（官方 API 只回約 6 個月，existing 頂端已超出保留期；或
+///   頂端為第三方匯入的合成 id）→ 退回 [mergeBackupRecords] 非破壞性合併並 log
+///   warning，絕不以 fresh 覆蓋（覆蓋會刪掉超出保留期、官方再也查不到的舊紀錄）。
 /// - 多個匹配 → 取最靠頂端（最新）的對齊點。
 /// - anchor 同批重複（同十連同道具）→ 因用「連續子序列」比對而非單筆，能正確對齊。
 List<GachaRecord> mergeOrderedRecords(
@@ -60,9 +61,10 @@ List<GachaRecord> mergeOrderedRecords(
 
   _log.warning(
     'merge anchor not found (existing top not in fresh); '
-    'replacing with fresh (fresh=${fresh.length} existing=${existing.length})',
+    'falling back to non-destructive merge '
+    '(fresh=${fresh.length} existing=${existing.length})',
   );
-  return List<GachaRecord>.from(fresh);
+  return mergeBackupRecords(existing, fresh);
 }
 
 /// 在 [fresh] 中尋找與 [existing] 開頭連續 [anchorLen] 筆對齊的子序列起點。
@@ -101,7 +103,7 @@ int? _findAlignment(
 /// 任何指紋的數量）。
 ///
 /// 與 [mergeOrderedRecords]（更新流程的單向增量）刻意分開：匯入的備份可能比本機
-/// 更舊（補回早期段），單向版對不到錨點會丟掉另一段。
+/// 更舊（補回早期段），單向版預設只在頂端接新筆，對不到錨點時才退回本函式。
 List<GachaRecord> mergeBackupRecords(
   List<GachaRecord> local,
   List<GachaRecord> incoming,
