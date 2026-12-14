@@ -250,7 +250,10 @@ void main() {
           ],
         ),
       );
-      expect(find.textContaining('角色常駐喚取、武器常駐喚取超過 6 個月沒有更新'), findsOneWidget);
+      expect(
+        find.textContaining('角色常駐喚取、武器常駐喚取超過 6 個月沒有抓取喚取記錄'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('retentionGapBanners 為空 → 不顯示缺口提示', (tester) async {
