@@ -1326,7 +1326,11 @@
   "progressRetentionGapHint": "⚠ Langer dan 6 maanden niet bijgewerkt: {names}. De game bewaart alleen de records van de afgelopen 6 maanden, dus records uit de tussenliggende periode kunnen ontbreken.",
   "@progressRetentionGapHint": {
     "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
-    "placeholders": { "names": { "type": "String" } }
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
   },
   "actionSetupLogAccess": "Instellen",
   "@actionSetupLogAccess": {
