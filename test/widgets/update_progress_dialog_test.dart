@@ -235,6 +235,38 @@ void main() {
     });
   });
 
+  group('UpdateProgressDialog — 保留期缺口提示', () {
+    testWidgets('retentionGapBanners 非空 → 顯示缺口提示並列出卡池名稱', (tester) async {
+      await _pumpDialog(
+        tester,
+        progress: UpdateCompleted(
+          totalNewRecords: 3,
+          failedBanners: const [],
+          updatedAt: DateTime.utc(2026),
+          itemImagesDownloaded: 0,
+          retentionGapBanners: const [
+            'gachaTypeStandardCharacter',
+            'gachaTypeStandardWeapon',
+          ],
+        ),
+      );
+      expect(find.textContaining('角色常駐喚取、武器常駐喚取超過 6 個月沒有更新'), findsOneWidget);
+    });
+
+    testWidgets('retentionGapBanners 為空 → 不顯示缺口提示', (tester) async {
+      await _pumpDialog(
+        tester,
+        progress: UpdateCompleted(
+          totalNewRecords: 3,
+          failedBanners: const [],
+          updatedAt: DateTime.utc(2026),
+          itemImagesDownloaded: 0,
+        ),
+      );
+      expect(find.textContaining('6 個月'), findsNothing);
+    });
+  });
+
   testWidgets('進度在 dialog 建構前就已清空 → dialog 自己關掉，不留空白框', (tester) async {
     await tester.pumpWidget(
       ProviderScope(

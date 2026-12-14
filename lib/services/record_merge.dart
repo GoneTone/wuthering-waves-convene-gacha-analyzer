@@ -21,6 +21,42 @@ bool recordsEqual(GachaRecord a, GachaRecord b) =>
     a.qualityLevel == b.qualityLevel &&
     a.count == b.count;
 
+/// 官方喚取紀錄 API 回傳的保留期（官方只提供約 6 個月內的紀錄）。
+// shortcut: 以 180 天近似官方「6 個月」，官方公布確切天數時再校正。
+const kOfficialRecordRetention = Duration(days: 180);
+
+/// 判斷本次更新的 [fresh] 與舊存檔 [existing]（皆由新到舊）之間，是否可能有一段
+/// 官方已查不到的紀錄缺口。
+///
+/// 同時成立才算：上次同步 [lastSynced] 早於本次可查範圍起點（[now] − 保留期），
+/// 且 existing 最新一筆比 fresh 最舊一筆還舊（兩段時間不重疊）。只看「不重疊」會
+/// 誤報「池子久未抽、近期才又抽」：上次同步若仍在保留期內，中間其實已被涵蓋。
+/// fresh 為空（保留期內沒抽）時資料上無從判斷，回 false。
+bool hasRetentionGap({
+  required List<GachaRecord> fresh,
+  required List<GachaRecord> existing,
+  required DateTime lastSynced,
+  required DateTime now,
+}) {
+  if (fresh.isEmpty || existing.isEmpty) return false;
+  if (!lastSynced.isBefore(now.subtract(kOfficialRecordRetention))) {
+    return false;
+  }
+  return _serverInstant(
+    existing.first.time,
+  ).isBefore(_serverInstant(fresh.last.time));
+}
+
+/// 把喚取紀錄的伺服器牆鐘（naive 或剛匯入的 UTC 牆鐘皆可）換成 UTC instant。
+DateTime _serverInstant(DateTime wall) => DateTime.utc(
+  wall.year,
+  wall.month,
+  wall.day,
+  wall.hour,
+  wall.minute,
+  wall.second,
+).subtract(kWuwaServerUtcOffset);
+
 /// 比較 [fresh]（API 回的整池紀錄，只含約 6 個月內，由新到舊）與 [existing]（舊存檔，由新到舊），
 /// 回傳合併後的完整有序清單。
 ///

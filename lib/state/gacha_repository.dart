@@ -953,6 +953,8 @@ class GachaRepository extends Notifier<GachaState> {
 
     final mergedBanners = <String, List<GachaRecord>>{};
     final failed = <String>[];
+    final retentionGaps = <String>[];
+    final fetchStartedAt = DateTime.now().toUtc();
     GachaApiException? lastApiError;
     var totalNew = 0;
     var anyNonEmpty = false;
@@ -984,6 +986,20 @@ class GachaRepository extends Notifier<GachaState> {
         final existingForPool =
             existing.banners[t.key] ?? const <GachaRecord>[];
         final merged = mergeOrderedRecords(result.records, existingForPool);
+        if (hasRetentionGap(
+          fresh: result.records,
+          existing: existingForPool,
+          lastSynced: existing.lastUpdated,
+          now: fetchStartedAt,
+        )) {
+          _log.warning(
+            'pool ${t.key} retention gap: last sync ${existing.lastUpdated} '
+            'older than ${kOfficialRecordRetention.inDays}d and no overlap '
+            '(existingTop=${existingForPool.first.time} '
+            'freshOldest=${result.records.last.time})',
+          );
+          retentionGaps.add(t.nameKey);
+        }
         mergedBanners[t.key] = merged;
         if (merged.isNotEmpty) anyNonEmpty = true;
         totalNew += merged.length - existingForPool.length;
@@ -1073,6 +1089,7 @@ class GachaRepository extends Notifier<GachaState> {
         itemImagesDownloaded: itemImagesDownloaded,
         wirelessDebuggingLeftOn: _wirelessLeftOn,
         fromRecordUpdate: true,
+        retentionGapBanners: retentionGaps,
       ),
     );
   }

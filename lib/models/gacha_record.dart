@@ -1,5 +1,12 @@
 import 'dart:convert';
 
+/// 鳴潮全球統一伺服器時間相對 UTC 的固定偏移（中國標準時間 CST = UTC+8）。
+///
+/// 喚取紀錄的 `time` 為伺服器在地牆鐘；鳴潮五服共用 CST 伺服器時間，故第三方
+/// UTC instant 一律加回 +8 還原、牆鐘換回 instant 則減 8，對所有區服皆正確。詳見
+/// 設計 spec §3 與 memory/wuwa-unified-cst-server-time.md。
+const Duration kWuwaServerUtcOffset = Duration(hours: 8);
+
 /// 把 API/存檔的 `YYYY-MM-DD HH:mm:ss` 字串解析為本地語意 [DateTime]。
 DateTime parseGachaTime(String raw) =>
     DateTime.parse(raw.replaceFirst(' ', 'T'));
