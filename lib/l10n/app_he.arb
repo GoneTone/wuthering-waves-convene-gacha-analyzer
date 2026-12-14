@@ -1323,7 +1323,7 @@
   "@progressWirelessLeftOnHint": {
     "description": "Note on the completion screen when wireless debugging was left on because the app may not turn it off"
   },
-  "progressRetentionGapHint": "⚠ לא עודכן יותר מ-6 חודשים: {names}. המשחק שומר רק את הרשומות של 6 החודשים האחרונים, ולכן ייתכן שחסרות רשומות מהתקופה שבאמצע.",
+  "progressRetentionGapHint": "⚠ רשומות הזימון לא אוחזרו יותר מ-6 חודשים: {names}. המשחק שומר רק את הרשומות של 6 החודשים האחרונים, ולכן ייתכן שחסרות רשומות מהתקופה שבאמצע.",
   "@progressRetentionGapHint": {
     "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
     "placeholders": {

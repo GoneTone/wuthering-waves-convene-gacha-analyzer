@@ -1323,7 +1323,7 @@
   "@progressWirelessLeftOnHint": {
     "description": "Note on the completion screen when wireless debugging was left on because the app may not turn it off"
   },
-  "progressRetentionGapHint": "⚠ Не обновлялись более 6 месяцев: {names}. Игра хранит записи только за последние 6 месяцев, поэтому записи за промежуточный период могут отсутствовать.",
+  "progressRetentionGapHint": "⚠ Записи созыва не загружались более 6 месяцев: {names}. Игра хранит записи только за последние 6 месяцев, поэтому записи за промежуточный период могут отсутствовать.",
   "@progressRetentionGapHint": {
     "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
     "placeholders": {
