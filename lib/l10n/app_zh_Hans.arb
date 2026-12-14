@@ -1319,6 +1319,11 @@
   "@progressWirelessLeftOnHint": {
     "description": "Note on the completion screen when wireless debugging was left on because the app may not turn it off"
   },
+  "progressRetentionGapHint": "⚠ {names}超过 6 个月没有更新。官方只保留 6 个月内的记录，中间这段期间可能缺少记录。",
+  "@progressRetentionGapHint": {
+    "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
+    "placeholders": { "names": { "type": "String" } }
+  },
   "actionSetupLogAccess": "设置读取方式",
   "@actionSetupLogAccess": {
     "description": "Waiting screen button that opens the log access setup page"

@@ -1323,6 +1323,11 @@
   "@progressWirelessLeftOnHint": {
     "description": "Note on the completion screen when wireless debugging was left on because the app may not turn it off"
   },
+  "progressRetentionGapHint": "⚠ Nie aktualizowano od ponad 6 miesięcy: {names}. Gra przechowuje tylko zapisy z ostatnich 6 miesięcy, więc może brakować zapisów z okresu pomiędzy.",
+  "@progressRetentionGapHint": {
+    "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
+    "placeholders": { "names": { "type": "String" } }
+  },
   "actionSetupLogAccess": "Skonfiguruj",
   "@actionSetupLogAccess": {
     "description": "Waiting screen button that opens the log access setup page"

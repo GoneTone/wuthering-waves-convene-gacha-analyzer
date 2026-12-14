@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 import 'package:logging/logging.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/models/banner_storage.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/models/gacha_record.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/cancellable_http_client.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/client_log_source.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/services/game_dir_locator.dart';
@@ -218,6 +219,76 @@ void main() {
     expect(state.activeUid, '701000000');
     expect(state.byUid['701000000']!.banners['1'], hasLength(1));
     expect(state.byUid['701000000']!.languageCode, 'zh-Hant');
+  });
+
+  group('超過官方保留期未更新', () {
+    /// 準備 pool 1 只有一筆舊紀錄的存檔，[lastUpdated] 為上次同步時間。
+    Future<GachaStorage> seed(DateTime lastUpdated) async {
+      final storage = GachaStorage(tempDir);
+      await storage.save(
+        BannerStorage(
+          playerId: '701000000',
+          languageCode: 'zh-Hant',
+          lastUpdated: lastUpdated,
+          banners: {
+            '1': [
+              GachaRecord(
+                resourceId: 1405,
+                qualityLevel: 5,
+                resourceType: '角色',
+                cardPoolType: '1',
+                name: '鑒心',
+                count: 1,
+                time: DateTime(2024, 12, 31, 20),
+                languageCode: 'zh-Hant',
+              ),
+            ],
+          },
+        ),
+      );
+      await storage.saveCapturedCredential('701000000', _cred().toJsonString());
+      return storage;
+    }
+
+    /// 以 pool 1 回一筆新紀錄、其餘池回空的 API 跑一次更新，回傳完成狀態。
+    Future<(UpdateCompleted, ProviderContainer)> runUpdate(
+      GachaStorage storage,
+    ) async {
+      final mock = MockClient((req) async {
+        final type =
+            (jsonDecode(req.body) as Map<String, dynamic>)['cardPoolType'];
+        return http.Response(
+          type == 1 ? _ok([_row('1')]) : _ok(const []),
+          200,
+          headers: {'content-type': 'application/json'},
+        );
+      });
+      final container = makeContainer(storage: storage, client: mock);
+      addTearDown(container.dispose);
+      await container.read(gachaRepositoryProvider.notifier).waitForBootstrap();
+      await container.read(gachaRepositoryProvider.notifier).update();
+      final progress = container.read(gachaRepositoryProvider).progress;
+      expect(progress, isA<UpdateCompleted>());
+      return (progress as UpdateCompleted, container);
+    }
+
+    test('新舊不重疊 → 舊紀錄保留，並回報缺口卡池', () async {
+      final storage = await seed(DateTime.utc(2025, 1, 1));
+      final (done, container) = await runUpdate(storage);
+
+      final pool = container
+          .read(gachaRepositoryProvider)
+          .byUid['701000000']!
+          .banners['1']!;
+      expect(pool.map((r) => r.resourceId), [1211, 1405]);
+      expect(done.retentionGapBanners, ['gachaTypeCharacter']);
+    });
+
+    test('上次同步仍在保留期內 → 不回報缺口', () async {
+      final storage = await seed(DateTime.now().toUtc());
+      final (done, _) = await runUpdate(storage);
+      expect(done.retentionGapBanners, isEmpty);
+    });
   });
 
   test('UpdateCompleted.fromRecordUpdate defaults to false', () {

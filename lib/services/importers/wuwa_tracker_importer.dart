@@ -15,13 +15,6 @@ import 'package:wuthering_waves_convene_gacha_analyzer/services/platform_import.
 /// Logger 實例（第三方平台匯入）。
 final _log = Logger('wish.import.platform');
 
-/// 鳴潮全球統一伺服器時間相對 UTC 的固定偏移（中國標準時間 CST = UTC+8）。
-///
-/// WuWa Tracker 匯出檔的 `time` 為 UTC instant；鳴潮五服共用 CST 伺服器時間，故
-/// 一律加回 +8 還原成官方喚取 API 的伺服器在地牆鐘，對所有區服皆正確。詳見
-/// 設計 spec §3 與 memory/wuwa-unified-cst-server-time.md。
-const Duration kWuwaServerUtcOffset = Duration(hours: 8);
-
 /// 鳴潮已知卡池代碼集合（字串鍵），用於濾掉非鳴潮卡池的紀錄。
 final Set<String> _knownPoolKeys = {for (final t in gachaTypes) t.key};
 

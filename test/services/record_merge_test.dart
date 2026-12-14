@@ -114,11 +114,30 @@ void main() {
       expect(merged.map((e) => e.resourceId), [40, 20, 10, 5]);
     });
 
-    test('anchor 在 fresh 找不到（換服/清號）→ 以 fresh 完整取代', () {
+    test('超過 API 保留期未更新（fresh 與 existing 不重疊）→ 舊紀錄全數保留', () {
+      // existing 最新一筆已超出官方 6 個月範圍，fresh 只含其後的新抽。
       final old3 = [r(30, sec: 30), r(20, sec: 20), r(10, sec: 10)];
-      final fresh = [r(900, sec: 9), r(800, sec: 8)];
+      final fresh = [r(900, sec: 50), r(800, sec: 40)];
       final merged = mergeOrderedRecords(fresh, old3);
-      expect(merged.map((e) => e.resourceId), [900, 800]);
+      expect(merged.map((e) => e.resourceId), [900, 800, 30, 20, 10]);
+    });
+
+    test('existing 頂端為匯入的合成 id（anchor 對不上）→ 不覆蓋、合成筆由真實 id 取代', () {
+      final old3 = [
+        r(syntheticResourceIdForName('A'), name: 'A', sec: 30),
+        r(20, sec: 20),
+        r(10, sec: 10),
+        r(5, sec: 5),
+      ];
+      // fresh 不含 sec=5（已超出保留期），sec=30 那筆帶真實 id。
+      final fresh = [
+        r(40, sec: 40),
+        r(77, name: 'A', sec: 30),
+        r(20, sec: 20),
+        r(10, sec: 10),
+      ];
+      final merged = mergeOrderedRecords(fresh, old3);
+      expect(merged.map((e) => e.resourceId), [40, 77, 20, 10, 5]);
     });
 
     test('existing 僅一筆、anchor 帶內同批重複，新頂端正確接上且重複不重算', () {
@@ -462,6 +481,92 @@ void main() {
       expect(merged, hasLength(2));
       expect(merged.every((x) => x.resourceId == 1605), isTrue);
       expect(merged.where((x) => isSyntheticResourceId(x.resourceId)), isEmpty);
+    });
+  });
+
+  group('hasRetentionGap', () {
+    /// 測試輔助：以伺服器牆鐘（CST）日期造一筆紀錄。
+    GachaRecord at(int month, int day) => GachaRecord(
+      resourceId: 1,
+      qualityLevel: 3,
+      resourceType: '武器',
+      cardPoolType: '1',
+      name: 'x',
+      count: 1,
+      time: DateTime(2026, month, day, 12),
+      languageCode: 'zh-Hant',
+    );
+    final now = DateTime.utc(2026, 12, 14);
+
+    test('上次更新超過保留期且新舊不重疊 → true', () {
+      expect(
+        hasRetentionGap(
+          fresh: [at(11, 1), at(8, 1)],
+          existing: [at(3, 1)],
+          lastSynced: DateTime.utc(2026, 3, 2),
+          now: now,
+        ),
+        isTrue,
+      );
+    });
+
+    test('上次更新仍在保留期內（池子久未抽後再抽）→ false', () {
+      expect(
+        hasRetentionGap(
+          fresh: [at(11, 1)],
+          existing: [at(3, 1)],
+          lastSynced: DateTime.utc(2026, 9, 1),
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('新舊有重疊 → false', () {
+      expect(
+        hasRetentionGap(
+          fresh: [at(11, 1), at(6, 1)],
+          existing: [at(6, 1), at(3, 1)],
+          lastSynced: DateTime.utc(2026, 3, 2),
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('fresh 或 existing 為空 → false', () {
+      final old = DateTime.utc(2026, 1, 1);
+      expect(
+        hasRetentionGap(
+          fresh: [],
+          existing: [at(3, 1)],
+          lastSynced: old,
+          now: now,
+        ),
+        isFalse,
+      );
+      expect(
+        hasRetentionGap(
+          fresh: [at(11, 1)],
+          existing: [],
+          lastSynced: old,
+          now: now,
+        ),
+        isFalse,
+      );
+    });
+
+    test('UTC 牆鐘（匯入剛解析）與 naive 牆鐘比較結果一致', () {
+      final utcWall = at(3, 1).copyWith(time: DateTime.utc(2026, 3, 1, 12));
+      expect(
+        hasRetentionGap(
+          fresh: [at(11, 1)],
+          existing: [utcWall],
+          lastSynced: DateTime.utc(2026, 3, 2),
+          now: now,
+        ),
+        isTrue,
+      );
     });
   });
 }
