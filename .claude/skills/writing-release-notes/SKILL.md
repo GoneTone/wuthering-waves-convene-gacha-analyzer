@@ -21,6 +21,9 @@ description: Use when drafting GitHub release notes or changelog content for thi
 - **GitHub 版的 bullet 區最後也放一句幽默的話**：和 Google Play 版最後一條用同一句（例如抽卡運氣），emoji 只放在這一條，中英文都要有。
 - **英文在前**：GitHub 版 `## What's New` 在上、`## 此版本重點` 在下；Google Play 版也是英文 code block 在前。寫稿仍先寫繁中、再重寫英文，只有輸出順序反過來。
 
+**使用者校稿過的偏好（2026-12-14，v1.12.1）**：
+- **bug fix 不解釋技術原因**：hero 只寫玩家遇到的症狀與修正結果，不寫「官方只保留⋯、舊版合併時把它當成⋯」這類成因與實作細節。
+
 ## 風格摘要
 
 **雙語輸出**：英文在上、繁體中文在下，內容對齊（同樣的 hero 段落數、同樣的 bullet 數、同樣的 emoji 位置）。兩個 H2 直接相鄰，**不加 `---` 水平線**。
