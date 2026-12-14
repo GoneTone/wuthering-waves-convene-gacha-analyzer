@@ -1326,7 +1326,11 @@
   "progressRetentionGapHint": "⚠ Није ажурирано више од 6 месеци: {names}. Игра чува записе само за последњих 6 месеци, па записи из периода између могу недостајати.",
   "@progressRetentionGapHint": {
     "description": "Warning on the update completion screen listing pools whose last update is older than the official 6-month record retention, so records from the gap may be missing",
-    "placeholders": { "names": { "type": "String" } }
+    "placeholders": {
+      "names": {
+        "type": "String"
+      }
+    }
   },
   "actionSetupLogAccess": "Подеси",
   "@actionSetupLogAccess": {
