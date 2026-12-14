@@ -23,6 +23,8 @@ description: Use when drafting GitHub release notes or changelog content for thi
 
 **使用者校稿過的偏好（2026-12-14，v1.12.1）**：
 - **bug fix 不解釋技術原因**：hero 只寫玩家遇到的症狀與修正結果，不寫「官方只保留⋯、舊版合併時把它當成⋯」這類成因與實作細節。
+- **動作要講清楚對象，用 App 上的按鈕名稱**：不要只寫「更新」（會跟更新 App 搞混），寫「按『更新資料』」（英文 `"Update"`）、「抓喚取記錄」；也不要用「This update」指這個版本，改寫「This version」。用字跟 App 一致：繁中寫「記錄」不寫「紀錄」。
+- **不要把範圍寫窄**：影響所有卡池的問題不要只舉某一種池（例如只寫「常駐池」）。
 
 ## 風格摘要
 
