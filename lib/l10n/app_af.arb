@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "Die Convene Records-URL is gekry. Jou Convene-geskiedenis word opgehaal sodra jy na hierdie app terugkeer.",
+  "progressCredentialReady": "Die Convene Records-URL is gekry. Maak gereed om jou Convene-geskiedenis te haal...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
