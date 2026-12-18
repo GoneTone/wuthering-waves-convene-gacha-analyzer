@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "ได้ URL บันทึกการอัญเชิญแล้ว จะเริ่มดึงบันทึกการอัญเชิญเมื่อคุณกลับมาที่แอปนี้",
+  "progressCredentialReady": "ได้ URL บันทึกการอัญเชิญแล้ว กำลังเตรียมดึงบันทึกการอัญเชิญ...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL истории созывов получен. Загрузка истории созывов начнётся, когда вы вернётесь в приложение.",
+  "progressCredentialReady": "URL истории созывов получен. Подготовка к загрузке истории созывов...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

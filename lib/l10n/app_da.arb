@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL'en til Convene-historikken er modtaget. Hentningen af din Convene-historik starter, når du vender tilbage til appen.",
+  "progressCredentialReady": "URL'en til Convene-historikken er modtaget. Gør klar til at hente din Convene-historik...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

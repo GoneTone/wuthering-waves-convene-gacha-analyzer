@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "Az idézési előzmények URL-je megvan. Az idézési előzmények lekérése akkor indul, amikor visszatér az alkalmazásba.",
+  "progressCredentialReady": "Az idézési előzmények URL-je megvan. Az idézési előzmények lekérésének előkészítése...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

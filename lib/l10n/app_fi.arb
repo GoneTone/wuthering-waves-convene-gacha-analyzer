@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "Convene-historian URL-osoite löytyi. Convene-historian haku alkaa, kun palaat tähän sovellukseen.",
+  "progressCredentialReady": "Convene-historian URL-osoite löytyi. Valmistellaan Convene-historian hakua...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
