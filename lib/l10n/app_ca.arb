@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "S'ha obtingut l'URL de l'historial de convocacions. L'obtenció de l'historial de convocacions començarà quan tornis a aquesta aplicació.",
+  "progressCredentialReady": "S'ha obtingut l'URL de l'historial de convocacions. Preparant l'obtenció de l'historial de convocacions...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
