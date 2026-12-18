@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL de l'historique de Convier obtenue. La récupération de votre historique de Convier commencera à votre retour dans cette application.",
+  "progressCredentialReady": "URL de l'historique de Convier obtenue. Préparation de la récupération de votre historique de Convier...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
