@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL der Zusammenrufen-Informationen erhalten. Der Abruf deiner Zusammenrufen-Informationen startet, sobald du zu dieser App zurückkehrst.",
+  "progressCredentialReady": "URL der Zusammenrufen-Informationen erhalten. Abruf deiner Zusammenrufen-Informationen wird vorbereitet...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
