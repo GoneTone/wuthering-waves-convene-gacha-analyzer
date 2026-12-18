@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL историје сазива је добијен. Преузимање историје сазива почиње када се вратите у ову апликацију.",
+  "progressCredentialReady": "URL историје сазива је добијен. Припрема преузимања историје сазива...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

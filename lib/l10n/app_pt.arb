@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL do histórico de invocações obtido. A obtenção do histórico de invocações começa quando voltar a esta aplicação.",
+  "progressCredentialReady": "URL do histórico de invocações obtido. A preparar a obtenção do histórico de invocações...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

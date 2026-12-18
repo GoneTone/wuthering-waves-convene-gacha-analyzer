@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "تم الحصول على رابط سجل الاستدعاء. سيبدأ جلب سجل الاستدعاء عند عودتك إلى هذا التطبيق.",
+  "progressCredentialReady": "تم الحصول على رابط سجل الاستدعاء. جارٍ التحضير لجلب سجل الاستدعاء...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },

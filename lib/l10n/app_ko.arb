@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "튜닝 기록 URL을 가져왔습니다. 이 앱으로 돌아오면 튜닝 기록 가져오기를 시작합니다.",
+  "progressCredentialReady": "튜닝 기록 URL을 가져왔습니다. 튜닝 기록 가져오기를 준비하고 있습니다...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
