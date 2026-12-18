@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "URL:en till Convene-historiken har tagits emot. Hämtningen av din Convene-historik startar när du går tillbaka till appen.",
+  "progressCredentialReady": "URL:en till Convene-historiken har tagits emot. Förbereder hämtningen av din Convene-historik...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
