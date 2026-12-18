@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "Đã lấy được URL lịch sử triệu hồi. Việc tải lịch sử triệu hồi sẽ bắt đầu khi bạn quay lại ứng dụng này.",
+  "progressCredentialReady": "Đã lấy được URL lịch sử triệu hồi. Đang chuẩn bị tải lịch sử triệu hồi...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
