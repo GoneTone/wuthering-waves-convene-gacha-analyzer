@@ -1602,7 +1602,7 @@
       }
     }
   },
-  "progressCredentialReady": "Βρέθηκε η διεύθυνση URL του ιστορικού Convene. Η λήψη του ιστορικού Convene θα ξεκινήσει όταν επιστρέψετε σε αυτή την εφαρμογή.",
+  "progressCredentialReady": "Βρέθηκε η διεύθυνση URL του ιστορικού Convene. Προετοιμασία λήψης του ιστορικού Convene...",
   "@progressCredentialReady": {
     "description": "Android waiting screen once the convene URL was found while the app was in the background; fetching starts when the user returns"
   },
