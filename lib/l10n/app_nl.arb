@@ -381,6 +381,14 @@
   },
   "settingsDataLanguageUnifyFailed": "Omzetten mislukt; gegevens zijn niet gewijzigd. Controleer je verbinding en probeer het opnieuw.",
   "settingsDataLanguageUnifyPartialFailed": "Accounts waarvan het omzetten is mislukt: {failed}. De gegevens daarvan zijn niet gewijzigd. Controleer je verbinding en probeer het opnieuw.",
+  "@settingsDataLanguageUnifyPartialFailed": {
+    "description": "Appended to the unify result when some accounts failed; {failed} is the number of accounts.",
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "settingsDataManagement": "Gegevensbeheer",
   "settingsGameDir": "Gamemap",
   "@settingsGameDir": {
