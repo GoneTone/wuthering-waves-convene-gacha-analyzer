@@ -23,6 +23,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/state/item_image_index.da
 import 'package:wuthering_waves_convene_gacha_analyzer/state/platform.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/state/settings.dart';
 import 'package:wuthering_waves_convene_gacha_analyzer/theme/app_theme.dart';
+import 'package:wuthering_waves_convene_gacha_analyzer/theme/tokens.dart';
 import '../helpers/fake_url_launcher.dart';
 import '../helpers/no_game_dir.dart';
 
@@ -258,10 +259,11 @@ void main() {
       });
     }
 
-    for (final (name, size, android) in [
-      ('phone portrait', const Size(412, 915), true),
-      ('phone landscape', const Size(915, 412), true),
-      ('desktop', const Size(1280, 800), false),
+    // 測試字型比實際字型寬，直向放不下兩顆按鈕，剛好驗證換行。
+    for (final (name, size, android, sameRow) in [
+      ('phone portrait', const Size(412, 915), true, false),
+      ('phone landscape', const Size(915, 412), true, true),
+      ('desktop', const Size(1280, 800), false, false),
     ]) {
       testWidgets('sits last in the card without overflow on $name', (
         tester,
@@ -284,7 +286,7 @@ void main() {
         await tester.pump();
         expect(tester.takeException(), isNull);
         final rect = tester.getRect(find.byKey(buttonKey));
-        final above = tester.getRect(
+        final previous = tester.getRect(
           find.byKey(
             ValueKey(
               android
@@ -293,8 +295,13 @@ void main() {
             ),
           ),
         );
-        expect(rect.top, greaterThan(above.bottom));
-        expect(rect.left, above.left);
+        if (sameRow) {
+          expect(rect.top, previous.top);
+          expect(rect.left, previous.right + AppSpacing.s);
+        } else {
+          expect(rect.top, previous.bottom + AppSpacing.s);
+          expect(rect.left, previous.left);
+        }
         expect(rect.right, lessThanOrEqualTo(size.width));
       });
     }
