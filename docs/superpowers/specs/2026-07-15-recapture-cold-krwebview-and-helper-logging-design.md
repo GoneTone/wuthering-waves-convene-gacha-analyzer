@@ -14,7 +14,7 @@
 
 ```
 update start, forceRecapture=false
-using cached credential for playerId=701****588
+using cached credential for playerId=700****003
 fetchPool failed cardPoolType=1 code=-1 msg=请求游戏获取日志异常!
 first pool failed (code=-1), falling back to recapture
 capture started

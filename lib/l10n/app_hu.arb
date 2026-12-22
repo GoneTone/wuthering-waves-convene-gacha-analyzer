@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "Az átalakítás sikertelen; az adatok nem változtak. Ellenőrizze a kapcsolatot, és próbálja újra.",
+  "settingsDataLanguageUnifyPartialFailed": "Fiókok, amelyek átalakítása sikertelen: {failed}. Az adataik nem változtak. Ellenőrizze a kapcsolatot, és próbálja újra.",
   "settingsDataManagement": "Adatkezelés",
   "settingsGameDir": "Játékmappa",
   "@settingsGameDir": {
@@ -703,7 +704,7 @@
   "@confirmRefetchItemImagesTitle": {
     "description": "Title of the AlertDialog confirming the refetch action."
   },
-  "confirmRefetchItemImagesBody": "Ez törli a tárgyképek teljes helyi gyorsítótárát, és újra letölti a karakterikonokat. A részletképek a tárgy részleteinek következő megnyitásakor töltődnek le. A tárgyak számától függően ez néhány percig tarthat, és jelentős adatforgalommal járhat.",
+  "confirmRefetchItemImagesBody": "Ez törli a tárgyképek teljes helyi gyorsítótárát, és újra letölti a karakterikonokat. A részletképek a tárgy részleteinek következő megnyitásakor töltődnek le. A tárgyak számától függően ez néhány percig tarthat, és adatforgalommal járhat.",
   "@confirmRefetchItemImagesBody": {
     "description": "Body of the AlertDialog confirming the refetch action; warns about traffic and time cost."
   },

@@ -155,7 +155,7 @@ const _sample = '''
   "siteVersion": "v4.7.19",
   "version": "0.0.2",
   "date": "2026-06-07T10:12:24.472Z",
-  "playerId": "701146588",
+  "playerId": "700000003",
   "pulls": [
     {"cardPoolType": 1, "resourceId": 1211, "qualityLevel": 5, "name": "Denia", "time": "2026-05-21T02:39:03+00:00", "isSorted": true, "group": 1},
     {"cardPoolType": 1, "resourceId": 21020023, "qualityLevel": 3, "name": "Sword of Night", "time": "2026-05-21T03:03:18+00:00", "isSorted": true, "group": 2},
@@ -172,8 +172,8 @@ void main() {
   test('parses pulls into a single-account AccountsBundle', () {
     final bundle = importer.parse(_sample);
     expect(bundle.accounts, hasLength(1));
-    expect(bundle.accounts.single.data.playerId, '701146588');
-    expect(bundle.lastActiveUid, '701146588');
+    expect(bundle.accounts.single.data.playerId, '700000003');
+    expect(bundle.lastActiveUid, '700000003');
   });
 
   test('groups by cardPoolType and skips unknown pools', () {
@@ -224,7 +224,7 @@ void main() {
   });
 
   test('playerId present but pulls not a list → ForeignBundleException', () {
-    const bad = '{"playerId": "701146588", "pulls": {}}';
+    const bad = '{"playerId": "700000003", "pulls": {}}';
     expect(() => importer.parse(bad), throwsA(isA<ForeignBundleException>()));
   });
 }
@@ -931,7 +931,7 @@ Expected: All tests passed!
 
 - [ ] **Step 4: 手動煙霧測試（建議，非必須）**
 
-啟動 app → 設定頁 → 點「匯入資料（其他平台）」→ 選 WuWa Tracker → 選 `C:\Users\p2902\Downloads\701146588_2026-06-07_wuwatracker-pulls.json` → 帳號挑選 → 確認 → 觀察：
+啟動 app → 設定頁 → 點「匯入資料（其他平台）」→ 選 WuWa Tracker → 選 `C:\Users\<使用者>\Downloads\700000003_2026-06-07_wuwatracker-pulls.json` → 帳號挑選 → 確認 → 觀察：
 - 紀錄出現於角色活動（pool 1）／武器活動（pool 2）／武器常駐（pool 4）。
 - 5★ 達妮婭時間顯示為 `2026-05-21 10:39:03`（伺服器在地 CST 牆鐘）。
 - 補圖管線完成後類型分組（角色／武器）正確。

@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "แปลงไม่สำเร็จ ข้อมูลไม่มีการเปลี่ยนแปลง โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "settingsDataLanguageUnifyPartialFailed": "แปลงไม่สำเร็จ {failed} บัญชี ข้อมูลของบัญชีดังกล่าวไม่มีการเปลี่ยนแปลง โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "settingsDataManagement": "การจัดการข้อมูล",
   "settingsGameDir": "โฟลเดอร์เกม",
   "@settingsGameDir": {
@@ -715,7 +716,7 @@
   "@settingsItemData": {
     "description": "Settings page section title for item metadata controls (non-destructive update)."
   },
-  "settingsRefreshItemDataDesc": "ดึงรายละเอียดล่าสุดของไอเทมทั้งหมด (คำแนะนำ รายการรูป ฯลฯ) ใหม่ โดยเก็บรูปที่ดาวน์โหลดแล้วไว้ รูปที่เพิ่มเข้ามาใหม่จะดาวน์โหลดเมื่อเปิดรายละเอียดของไอเทมนั้น",
+  "settingsRefreshItemDataDesc": "ดึงรายละเอียดล่าสุดของไอเทมทั้งหมด (คำอธิบาย รายการรูป ฯลฯ) ใหม่ โดยเก็บรูปที่ดาวน์โหลดแล้วไว้ รูปที่เพิ่มเข้ามาใหม่จะดาวน์โหลดเมื่อเปิดรายละเอียดของไอเทมนั้น",
   "@settingsRefreshItemDataDesc": {
     "description": "Description under the item data section explaining the non-destructive metadata refresh."
   },

@@ -99,7 +99,7 @@ Expected: `✓ Built ...\luckdraw_poc.exe`
 
 ```powershell
 $exe = "E:\IdeaProjects\luckdraw_poc\build\windows\x64\runner\Release\luckdraw_poc.exe"
-$out = "C:\Users\p2902\AppData\Local\Temp\luckdraw_poc_out"
+$out = "C:\Users\<使用者>\AppData\Local\Temp\luckdraw_poc_out"
 if (Test-Path $out) { Remove-Item -Recurse -Force $out }
 New-Item -ItemType Directory -Force $out | Out-Null
 $p = Start-Process -FilePath $exe -PassThru

@@ -438,6 +438,9 @@ void main() {
     // FAIL_UID 轉換失敗被吞，100000001 成功轉換。
     expect(result.total, greaterThanOrEqualTo(1));
     expect(result.converted, greaterThanOrEqualTo(1));
+    expect(result.accounts, 2);
+    expect(result.failedAccounts, 1);
+    expect(result.allFailed, isFalse);
 
     // 100000001 的名稱已轉換（附後綴）。
     final stateAfter = container.read(gachaRepositoryProvider);

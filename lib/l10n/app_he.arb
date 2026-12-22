@@ -180,7 +180,7 @@
   "@tableSortSheetTitle": {
     "description": "Title of the bottom sheet that picks the sort column"
   },
-  "tableMainPityTooltip": "משיכות מאז {star} האחרון",
+  "tableMainPityTooltip": "משיכות מאז ה-{star} האחרון",
   "@tableMainPityTooltip": {
     "placeholders": {
       "star": {
@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "ההמרה נכשלה והנתונים לא השתנו. בדקו את החיבור ונסו שוב.",
+  "settingsDataLanguageUnifyPartialFailed": "חשבונות שהמרתם נכשלה: {failed}. הנתונים שלהם לא השתנו. בדקו את החיבור ונסו שוב.",
   "settingsDataManagement": "ניהול נתונים",
   "settingsGameDir": "תיקיית המשחק",
   "@settingsGameDir": {
@@ -597,7 +598,7 @@
       }
     }
   },
-  "timelineNowSinceLast": "{n, plural, one{משיכה אחת מאז {star} האחרון} other{{n} משיכות מאז {star} האחרון}}",
+  "timelineNowSinceLast": "{n, plural, one{משיכה אחת מאז ה-{star} האחרון} other{{n} משיכות מאז ה-{star} האחרון}}",
   "@timelineNowSinceLast": {
     "placeholders": {
       "star": {
@@ -608,7 +609,7 @@
       }
     }
   },
-  "timelineNowSinceCrossPool": "{n, plural, one{משיכה אחת מאז {star} האחרון בכל הבאנרים} other{{n} משיכות מאז {star} האחרון בכל הבאנרים}}",
+  "timelineNowSinceCrossPool": "{n, plural, one{משיכה אחת מאז ה-{star} האחרון בכל הבאנרים} other{{n} משיכות מאז ה-{star} האחרון בכל הבאנרים}}",
   "@timelineNowSinceCrossPool": {
     "placeholders": {
       "star": {
@@ -958,7 +959,7 @@
     }
   },
   "bannerTopRarityCountTitle": "מספר הפריטים בנדירות הגבוהה ביותר בכל באנר",
-  "bannerTopRarityPullsSinceLast": "{n, plural, one{משיכה אחת מאז {star} האחרון} other{{n} משיכות מאז {star} האחרון}}",
+  "bannerTopRarityPullsSinceLast": "{n, plural, one{משיכה אחת מאז ה-{star} האחרון} other{{n} משיכות מאז ה-{star} האחרון}}",
   "@bannerTopRarityPullsSinceLast": {
     "placeholders": {
       "star": {

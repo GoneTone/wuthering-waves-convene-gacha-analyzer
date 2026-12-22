@@ -330,7 +330,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/services/five_star_collec
   test('回填 null resourceId：同檔同名帶 id', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": 1211, "qualityLevel": 5, "name": "Denia", "time": "2026-05-21T02:39:03+00:00"},
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Denia", "time": "2024-11-17T08:20:26Z"}
@@ -346,7 +346,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/services/five_star_collec
   test('回填 null resourceId：注入 encore 解析器', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Jinhsi", "time": "2024-11-17T08:20:26Z"}
   ]
@@ -365,7 +365,7 @@ import 'package:wuthering_waves_convene_gacha_analyzer/services/five_star_collec
   test('解不掉 → 合成穩定負 id，五星一覽依名分格', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Camellya", "time": "2024-11-17T08:20:26Z"},
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Jinhsi", "time": "2024-11-16T08:20:26Z"}
@@ -792,7 +792,7 @@ Expected: `All tests passed!`
 
 1. `fvm flutter run -d windows` 啟動 app。
 2. 設定頁 → 從第三方平台匯入 → WuWa Tracker → 選
-   `C:\Users\p2902\Downloads\測試用 700050216_2026-06-12_wuwatracker-pulls.json`。
+   `C:\Users\<使用者>\Downloads\測試用 700000002_2026-06-12_wuwatracker-pulls.json`。
 3. 預期：匯入成功（不再是「格式無效」snackbar）。
 4. 匯出 log，確認出現：
    `wuwa_tracker null-resourceId resolution: inFile=2131 encore=23 synthetic=0 (total null=2154)`

@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "A conversão falhou; os dados não foram alterados. Verifique sua conexão e tente de novo.",
+  "settingsDataLanguageUnifyPartialFailed": "Contas que não foi possível converter: {failed}. Os dados delas não foram alterados. Verifique sua conexão e tente de novo.",
   "settingsDataManagement": "Gerenciamento de dados",
   "settingsGameDir": "Pasta do jogo",
   "@settingsGameDir": {
@@ -608,7 +609,7 @@
       }
     }
   },
-  "timelineNowSinceCrossPool": "{n, plural, =1{{n} tiro desde o último {star} entre banners} other{{n} tiros desde o último {star} entre banners}}",
+  "timelineNowSinceCrossPool": "{n, plural, =1{{n} tiro desde o último {star}, somando todos os banners} other{{n} tiros desde o último {star}, somando todos os banners}}",
   "@timelineNowSinceCrossPool": {
     "placeholders": {
       "star": {

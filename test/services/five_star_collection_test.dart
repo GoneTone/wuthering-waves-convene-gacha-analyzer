@@ -49,6 +49,17 @@ void main() {
       expect(result.single.representative.time, DateTime(2025, 3, 1));
     });
 
+    test('次數與時間都相同的物品超過 32 種時仍依抽取順序排列', () {
+      final t = DateTime(2025, 1, 1);
+      final result = buildFiveStarCollection([
+        for (var i = 0; i < 50; i++)
+          _r(resourceId: i + 1, rank: 5, name: '$i', time: t),
+      ]);
+      expect(result.map((e) => e.representative.name), [
+        for (var i = 0; i < 50; i++) '$i',
+      ]);
+    });
+
     test('排序：次數降冪，同次數以最近時間降冪', () {
       final records = [
         _r(resourceId: 10, rank: 5, name: 'A', time: DateTime(2025, 1, 1)),

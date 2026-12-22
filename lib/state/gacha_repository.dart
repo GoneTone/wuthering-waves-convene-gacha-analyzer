@@ -1684,6 +1684,7 @@ class GachaRepository extends Notifier<GachaState> {
     var agg = const LangConvertResult();
     final newByUid = Map<String, BannerStorage>.from(state.byUid);
     for (final entry in state.byUid.entries) {
+      agg = agg + const LangConvertResult(accounts: 1);
       try {
         final out = await converter.convert(entry.value, target);
         // 沒有任何紀錄需要轉換時不重寫檔案：寫檔的 JSON 編碼在主 isolate 實機量到數十毫秒。
@@ -1693,6 +1694,7 @@ class GachaRepository extends Notifier<GachaState> {
         }
         agg = agg + out.result;
       } catch (e, st) {
+        agg = agg + const LangConvertResult(failedAccounts: 1);
         Logger('wish.langconvert').warning(
           'unify skip playerId=${sanitizeUid(entry.key)} target=$target',
           e,
@@ -1725,7 +1727,8 @@ class GachaRepository extends Notifier<GachaState> {
     _log.info(
       'unifyDataLanguage target=$target total=${agg.total} '
       'converted=${agg.converted} backfilledId=${agg.backfilledId} '
-      'unresolved=${agg.unresolved}',
+      'unresolved=${agg.unresolved} '
+      'accounts=${agg.accounts} failedAccounts=${agg.failedAccounts}',
     );
     return agg;
   }

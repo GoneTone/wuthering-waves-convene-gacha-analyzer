@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "Conversion failed; data unchanged. Check your connection and try again.",
+  "settingsDataLanguageUnifyPartialFailed": "Accounts that failed to convert: {failed}. Their data is unchanged. Check your connection and try again.",
   "settingsDataManagement": "Data management",
   "settingsGameDir": "Game folder",
   "@settingsGameDir": {
@@ -509,7 +510,7 @@
   },
   "contributorsTitle": "Contributors",
   "contributorsSubtitle": "Special thanks to the following partners who have contributed to the development of this software!",
-  "contributorsProjectLeader": "Project moderator",
+  "contributorsProjectLeader": "Project lead",
   "contributorsTesters": "Testers",
   "contributorsGithubContributors": "GitHub Contributors",
   "contributorsTranslationReviewer": "Translation proofreaders",
