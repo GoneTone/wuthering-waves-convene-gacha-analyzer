@@ -381,6 +381,14 @@
   },
   "settingsDataLanguageUnifyFailed": "Chuyển đổi thất bại, dữ liệu không thay đổi. Hãy kiểm tra kết nối và thử lại.",
   "settingsDataLanguageUnifyPartialFailed": "{failed} tài khoản chuyển đổi thất bại, dữ liệu không thay đổi. Hãy kiểm tra kết nối và thử lại.",
+  "@settingsDataLanguageUnifyPartialFailed": {
+    "description": "Appended to the unify result when some accounts failed; {failed} is the number of accounts.",
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "settingsDataManagement": "Quản lý dữ liệu",
   "settingsGameDir": "Thư mục game",
   "@settingsGameDir": {
