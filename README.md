@@ -4,8 +4,6 @@
 
 English | [繁體中文](README_ZH-HANT.md) | [简体中文](README_ZH-HANS.md) | [日本語](README_JA-JP.md)
 
-[![Crowdin](https://badges.crowdin.net/wuthering-waves-convene-gacha-analyzer/localized.svg)](https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer)
-
 A convene history analyzer for Windows and Android, with all data and numbers well-organized in a convenient manner.
 
 On Windows, when you press *Update*, the utility starts a local interception helper (running only on your computer; it requires administrator privileges, so you'll see a one-time UAC prompt — click Yes) and automatically installs a locally generated root certificate. It then redirects Wuthering Waves' convene-record page request to the official convene history API to your local machine for parsing, so it can capture that one request. You therefore need to open the convene record page in the game *after* pressing *Update*, so the request can be captured. The captured request is parsed for the parameters needed to query your convene records, which are then used to call the official API. Interception only runs during the update and stops immediately once done, restoring your network state.
@@ -23,7 +21,7 @@ Posts:
 
 Please help us translate this software.
 
-<https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer>
+[Translation guide](docs/translating.md)
 
 ## Download Software
 
@@ -77,7 +75,7 @@ The Windows version may trigger anti-virus software during installation and exec
 - Export / Import accounts as JSON
 - Cloud sync: link your own Google account to automatically back up convene records to your Google Drive and keep multiple devices in sync; deleting an account can optionally remove it from the cloud data too
 - Dark / Light theme toggle
-- Multi-language ([help us translate](https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer))
+- Multi-language ([help us translate](docs/translating.md))
 - Optional UID masking in the UI (first 3 digits only) for added privacy
 - Automatic update check on launch, with a manual trigger in Settings (the Android version updates through Google Play)
 - All data stays on your machine by default — nothing is uploaded; cloud sync is opt-in and backs up only to your own Google Drive
