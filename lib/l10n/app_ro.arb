@@ -381,6 +381,14 @@
   },
   "settingsDataLanguageUnifyFailed": "Conversia a eșuat; datele nu au fost modificate. Verificați conexiunea și încercați din nou.",
   "settingsDataLanguageUnifyPartialFailed": "Conturi a căror conversie a eșuat: {failed}. Datele lor nu au fost modificate. Verificați conexiunea și încercați din nou.",
+  "@settingsDataLanguageUnifyPartialFailed": {
+    "description": "Appended to the unify result when some accounts failed; {failed} is the number of accounts.",
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "settingsDataManagement": "Gestionarea datelor",
   "settingsGameDir": "Dosarul jocului",
   "@settingsGameDir": {
