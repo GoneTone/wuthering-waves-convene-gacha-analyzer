@@ -381,6 +381,14 @@
   },
   "settingsDataLanguageUnifyFailed": "แปลงไม่สำเร็จ ข้อมูลไม่มีการเปลี่ยนแปลง โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
   "settingsDataLanguageUnifyPartialFailed": "แปลงไม่สำเร็จ {failed} บัญชี ข้อมูลของบัญชีดังกล่าวไม่มีการเปลี่ยนแปลง โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+  "@settingsDataLanguageUnifyPartialFailed": {
+    "description": "Appended to the unify result when some accounts failed; {failed} is the number of accounts.",
+    "placeholders": {
+      "failed": {
+        "type": "int"
+      }
+    }
+  },
   "settingsDataManagement": "การจัดการข้อมูล",
   "settingsGameDir": "โฟลเดอร์เกม",
   "@settingsGameDir": {
