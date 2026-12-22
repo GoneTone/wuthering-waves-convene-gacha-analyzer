@@ -472,6 +472,10 @@
   "@settingsAdPrivacyOptionsHint": {
     "description": "One-line explanation shown above the ad privacy options button."
   },
+  "settingsPrivacyPolicy": "นโยบายความเป็นส่วนตัว",
+  "@settingsPrivacyPolicy": {
+    "description": "Button label in Settings > Privacy that opens the app's privacy policy page in the browser."
+  },
   "settingsAbout": "เกี่ยวกับ",
   "gameNameWuwa": "ตัววิเคราะห์การอัญเชิญ Wuthering Waves",
   "@gameNameWuwa": {
