@@ -4,8 +4,6 @@
 
 [English](README.md) | [繁體中文](README_ZH-HANT.md) | 简体中文 | [日本語](README_JA-JP.md)
 
-[![Crowdin](https://badges.crowdin.net/wuthering-waves-convene-gacha-analyzer/localized.svg)](https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer)
-
 一套用来分析唤取卡池历史记录的软件，支持 Windows 与 Android，一打开各种数据清清楚楚，不用再手动计算啦！
 
 Windows 版的原理是：按下「更新数据」后，会在本机启动一个只跑在您电脑上的拦截程序（需要管理员权限，因此会弹出一次 UAC 确认，请按「是」），并自动安装一张本机生成的根证书；接着把鸣潮唤取记录页面对官方唤取历史 API 的那一条请求重定向到本机解析，借此拦下该请求。所以要在按下更新后再到游戏内打开唤取记录才能拦到，拦到后解析出查询唤取记录所需的参数，这些参数会用于官方唤取相关的 API。拦截只在更新期间进行，完成后立即停止并还原网络状态。
@@ -23,7 +21,7 @@ Android 版无法拦截连接，改为读取鸣潮自己写入的 log 文件，�
 
 请帮我们将软件翻译成各国语言！
 
-<https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer>
+[翻译说明](docs/translating.md#翻譯說明)
 
 ## 下载软件
 
@@ -77,7 +75,7 @@ Windows 版在安装或运行时有可能会被杀毒软件拦截。原因是本
 - 账号数据导出 / 导入 JSON
 - 云端同步：关联您自己的 Google 账号后，唤取记录自动备份到您的 Google 云端硬盘，并在多台设备间双向同步；删除账号时可勾选一并从云端移除
 - 深色 / 浅色主题切换
-- 多国语言（[协助翻译](https://crowdin.com/project/wuthering-waves-convene-gacha-analyzer)）
+- 多国语言（[协助翻译](docs/translating.md#翻譯說明)）
 - 可在设置开启界面 UID 遮罩（只显示前三码），保护隐私
 - 启动时自动检查新版本，也可在设置页手动触发（Android 版通过 Google Play 更新）
 - 所有数据默认留在本机、不上传；云端同步为可选功能，启用后也只会备份到您自己的 Google 云端硬盘
