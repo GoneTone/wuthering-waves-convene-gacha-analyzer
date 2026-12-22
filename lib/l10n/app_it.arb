@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "Conversione non riuscita, dati invariati. Controlla la connessione e riprova.",
+  "settingsDataLanguageUnifyPartialFailed": "Account non convertiti: {failed}. I loro dati sono invariati. Controlla la connessione e riprova.",
   "settingsDataManagement": "Gestione dati",
   "settingsGameDir": "Cartella del gioco",
   "@settingsGameDir": {
@@ -426,7 +427,7 @@
     }
   },
   "cloudSyncAutoToggle": "Sincronizzazione automatica",
-  "cloudSyncAutoToggleHint": "Sincronizza automaticamente all'avvio dell'app e dopo ogni modifica dei dati; se disattivata, la sincronizzazione manuale resta disponibile.",
+  "cloudSyncAutoToggleHint": "Sincronizza automaticamente all'avvio dell'app e dopo ogni modifica dei dati; se disattivi questa opzione, la sincronizzazione manuale resta disponibile.",
   "cloudSyncNow": "Sincronizza ora",
   "cloudSyncUnlink": "Scollega",
   "cloudSyncUnlinkConfirmTitle": "Scollega",
@@ -957,7 +958,7 @@
       }
     }
   },
-  "bannerTopRarityCountTitle": "Rarità massima per banner",
+  "bannerTopRarityCountTitle": "Numero di oggetti della rarità massima per banner",
   "bannerTopRarityPullsSinceLast": "{n, plural, one{{n} tiro dall'ultimo {star}} other{{n} tiri dall'ultimo {star}}}",
   "@bannerTopRarityPullsSinceLast": {
     "placeholders": {

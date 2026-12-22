@@ -166,7 +166,7 @@
 
 ### 4.7 新 App 圖示（全平台）
 
-- 來源：使用者提供的 Gemini 生成圖 `C:\Users\p2902\Downloads\Gemini_Generated_Image_aerz7aerz7aerz7a.jpg`（2048×2048 JPG）。圖中已畫好圓角方形，四個角是黑色。
+- 來源：使用者提供的 Gemini 生成圖 `C:\Users\<使用者>\Downloads\Gemini_Generated_Image_aerz7aerz7aerz7a.jpg`（2048×2048 JPG）。圖中已畫好圓角方形，四個角是黑色。
 - 處理：用背景色把四個角補滿，存成**滿版正方形 PNG**，取代 `tool/app_icon_source.png`，再執行既有的 `dart run tool/generate_app_icons.dart` 重產所有尺寸（App 內 UI、Windows `.ico`、Android mipmap）。不重新生成、不改造型。Android 與 Play 會自己套形狀遮罩，所以主檔不可帶圓角。
 - **Android 自適應圖示**：新增 adaptive icon（背景層用圖中的深藍色，前景層是主體縮放到安全區內），避免新版啟動器把舊式圖示縮小放進白底圓形。做法由實作者決定（可擴充既有產生腳本）。
 - 驗收：Windows 工作列、安裝檔、App 標題列；Android 啟動器（圓形、方圓形裁切）與 Play 商店頁都看到新圖示，主體沒有被裁掉。

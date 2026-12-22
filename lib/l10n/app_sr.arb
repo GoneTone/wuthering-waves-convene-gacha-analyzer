@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "Претварање није успело, подаци нису промењени. Проверите везу и покушајте поново.",
+  "settingsDataLanguageUnifyPartialFailed": "Налози који нису претворени: {failed}. Њихови подаци нису промењени. Проверите везу и покушајте поново.",
   "settingsDataManagement": "Управљање подацима",
   "settingsGameDir": "Фасцикла игре",
   "@settingsGameDir": {
@@ -428,8 +429,8 @@
   "cloudSyncAutoToggle": "Аутоматска синхронизација",
   "cloudSyncAutoToggleHint": "Синхронизује се аутоматски при покретању апликације и након промене података; када је искључено, ручна синхронизација остаје доступна.",
   "cloudSyncNow": "Синхронизуј сада",
-  "cloudSyncUnlink": "Прекини повезивање",
-  "cloudSyncUnlinkConfirmTitle": "Прекини повезивање",
+  "cloudSyncUnlink": "Прекини везу",
+  "cloudSyncUnlinkConfirmTitle": "Прекини везу",
   "cloudSyncUnlinkConfirmBody": "Синхронизација ће престати. Локални подаци и резервна копија у облаку се задржавају.",
   "cloudSyncLastSynced": "Последња синхронизација: {time}",
   "@cloudSyncLastSynced": {
@@ -703,7 +704,7 @@
   "@confirmRefetchItemImagesTitle": {
     "description": "Title of the AlertDialog confirming the refetch action."
   },
-  "confirmRefetchItemImagesBody": "Ово ће обрисати сав локални кеш слика предмета и поново преузети иконе ликова. Детаљне слике ће се преузети по потреби када следећи пут отворите детаље предмета. У зависности од броја предмета, ово може потрајати неколико минута и потрошити протока.",
+  "confirmRefetchItemImagesBody": "Ово ће обрисати сав локални кеш слика предмета и поново преузети иконе ликова. Детаљне слике ће се преузети по потреби када следећи пут отворите детаље предмета. У зависности од броја предмета, ово може потрајати неколико минута и потрошити доста протока.",
   "@confirmRefetchItemImagesBody": {
     "description": "Body of the AlertDialog confirming the refetch action; warns about traffic and time cost."
   },

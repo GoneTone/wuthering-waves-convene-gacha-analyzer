@@ -12,6 +12,8 @@ class LangConvertResult {
     this.converted = 0,
     this.backfilledId = 0,
     this.unresolved = 0,
+    this.accounts = 0,
+    this.failedAccounts = 0,
   });
 
   /// 處理總筆數。
@@ -26,12 +28,23 @@ class LangConvertResult {
   /// 無法轉換、保持原狀的筆數。
   final int unresolved;
 
+  /// 處理過的帳號數（含失敗的）。
+  final int accounts;
+
+  /// 轉換失敗、資料保持原狀的帳號數。
+  final int failedAccounts;
+
+  /// 是否每個帳號都轉換失敗。
+  bool get allFailed => accounts > 0 && failedAccounts == accounts;
+
   /// 逐項相加。
   LangConvertResult operator +(LangConvertResult o) => LangConvertResult(
     total: total + o.total,
     converted: converted + o.converted,
     backfilledId: backfilledId + o.backfilledId,
     unresolved: unresolved + o.unresolved,
+    accounts: accounts + o.accounts,
+    failedAccounts: failedAccounts + o.failedAccounts,
   );
 }
 

@@ -21,14 +21,14 @@
 
 ## 二、WuWa Tracker 匯出格式（`wuwatracker-pulls`）
 
-檔名範例：`701146588_2026-06-07_wuwatracker-pulls.json`。
+檔名範例：`700000003_2026-06-07_wuwatracker-pulls.json`。
 
 ```jsonc
 {
   "siteVersion": "v4.7.19",
   "version": "0.0.2",
   "date": "2026-06-07T10:12:24.472Z",   // 匯出產生時間（真 UTC）
-  "playerId": "701146588",              // 單一帳號
+  "playerId": "700000003",              // 單一帳號
   "pulls": [
     {
       "cardPoolType": 1,                 // int，落在已知集合 [1,2,3,4,5,6,8,9,10,11]

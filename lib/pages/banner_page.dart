@@ -176,14 +176,11 @@ class _BannerPageState extends ConsumerState<BannerPage> {
             threshold: secondary.threshold,
             rank: secondary.rank,
           );
-    final filterState = ref.watch(recordFilterProvider(cardPoolType));
     final allRows = buildRecordRows(
       records,
       imageIndex,
       mainRank: primary.rank,
     );
-    final filtered = filterRecordRows(allRows, filterState.filter);
-    final sorted = sortRecordRows(filtered, filterState.sort);
     final availableItemTypes =
         allRows
             .map((row) => row.itemTypeKey)
@@ -191,6 +188,11 @@ class _BannerPageState extends ConsumerState<BannerPage> {
             .toSet()
             .toList()
           ..sort();
+    final filterState = ref
+        .watch(recordFilterProvider(cardPoolType))
+        .withAvailableItemTypes(availableItemTypes);
+    final filtered = filterRecordRows(allRows, filterState.filter);
+    final sorted = sortRecordRows(filtered, filterState.sort);
     final fiveStarItems = buildFiveStarCollection(records);
 
     /// 依 [col] 輪替排序（降冪 → 升冪 → 取消）。

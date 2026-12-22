@@ -11,7 +11,7 @@ const _sample = '''
   "siteVersion": "v4.7.19",
   "version": "0.0.2",
   "date": "2026-06-07T10:12:24.472Z",
-  "playerId": "701146588",
+  "playerId": "700000003",
   "pulls": [
     {"cardPoolType": 1, "resourceId": 1211, "qualityLevel": 5, "name": "Denia", "time": "2026-05-21T02:39:03+00:00", "isSorted": true, "group": 1},
     {"cardPoolType": 1, "resourceId": 21020023, "qualityLevel": 3, "name": "Sword of Night", "time": "2026-05-21T03:03:18+00:00", "isSorted": true, "group": 2},
@@ -28,8 +28,8 @@ void main() {
   test('parses pulls into a single-account AccountsBundle', () {
     final bundle = importer.parse(_sample);
     expect(bundle.accounts, hasLength(1));
-    expect(bundle.accounts.single.data.playerId, '701146588');
-    expect(bundle.lastActiveUid, '701146588');
+    expect(bundle.accounts.single.data.playerId, '700000003');
+    expect(bundle.lastActiveUid, '700000003');
   });
 
   test('groups by cardPoolType and skips unknown pools', () {
@@ -83,21 +83,21 @@ void main() {
   });
 
   test('playerId present but pulls not a list → ForeignBundleException', () {
-    const bad = '{"playerId": "701146588", "pulls": {}}';
+    const bad = '{"playerId": "700000003", "pulls": {}}';
     expect(() => importer.parse(bad), throwsA(isA<ForeignBundleException>()));
   });
 
   test('empty pulls → valid bundle with no banners', () {
-    const empty = '{"playerId": "701146588", "pulls": []}';
+    const empty = '{"playerId": "700000003", "pulls": []}';
     final bundle = importer.parse(empty);
-    expect(bundle.accounts.single.data.playerId, '701146588');
+    expect(bundle.accounts.single.data.playerId, '700000003');
     expect(bundle.accounts.single.data.banners, isEmpty);
   });
 
   test('same-timestamp records keep original array order (stable)', () {
     const sameTime = '''
 {
-  "playerId": "701146588",
+  "playerId": "700000003",
   "pulls": [
     {"cardPoolType": 1, "resourceId": 1101, "qualityLevel": 4, "name": "First", "time": "2026-05-21T03:03:18+00:00"},
     {"cardPoolType": 1, "resourceId": 1102, "qualityLevel": 4, "name": "Second", "time": "2026-05-21T03:03:18+00:00"},
@@ -112,7 +112,7 @@ void main() {
   test('回填 null resourceId：同檔同名帶 id', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": 1211, "qualityLevel": 5, "name": "Denia", "time": "2026-05-21T02:39:03+00:00"},
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Denia", "time": "2024-11-17T08:20:26Z"}
@@ -128,7 +128,7 @@ void main() {
   test('回填 null resourceId：注入 encore 解析器', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Jinhsi", "time": "2024-11-17T08:20:26Z"}
   ]
@@ -147,7 +147,7 @@ void main() {
   test('解不掉 → 合成穩定負 id，五星一覽依名分格', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Camellya", "time": "2024-11-17T08:20:26Z"},
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Jinhsi", "time": "2024-11-16T08:20:26Z"}
@@ -167,7 +167,7 @@ void main() {
   test('非正 resourceId（負／0）視為缺 id，不沿用外部值', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": -999, "qualityLevel": 5, "name": "Foo", "time": "2024-11-17T08:20:26Z"}
   ]
@@ -189,7 +189,7 @@ void main() {
   test('非正 resourceId 不污染同檔 name→id 回填', () {
     const sample = '''
 {
-  "playerId": "700050216",
+  "playerId": "700000002",
   "pulls": [
     {"cardPoolType": 1, "resourceId": -5, "qualityLevel": 5, "name": "Bar", "time": "2024-11-17T08:20:26Z"},
     {"cardPoolType": 1, "resourceId": null, "qualityLevel": 5, "name": "Bar", "time": "2024-11-16T08:20:26Z"}

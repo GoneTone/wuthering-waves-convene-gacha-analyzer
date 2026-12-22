@@ -330,7 +330,7 @@ Run: `actionlint .github/workflows/release-android.yml`（沒有安裝就用 Pyt
   - `android/app/src/main/res/values/ic_launcher_background.xml`
   - `docs/play-store/icon-512.png`
 
-**主控先做：** 用使用者的 `C:\Users\p2902\Downloads\Gemini_Generated_Image_aerz7aerz7aerz7a.jpg`（2048×2048），把四個黑色角落用鄰近的深藍背景補滿成滿版正方形（不改主體），存成 `tool/app_icon_source.png`（1024×1024 PNG）。另外記下背景的平均色碼交給實作者。
+**主控先做：** 用使用者的 `C:\Users\<使用者>\Downloads\Gemini_Generated_Image_aerz7aerz7aerz7a.jpg`（2048×2048），把四個黑色角落用鄰近的深藍背景補滿成滿版正方形（不改主體），存成 `tool/app_icon_source.png`（1024×1024 PNG）。另外記下背景的平均色碼交給實作者。
 
 **Interfaces:**
 - 既有輸出（App 內 UI 三種倍率、Windows `.ico`、legacy mipmap）照舊，由新主檔重產。

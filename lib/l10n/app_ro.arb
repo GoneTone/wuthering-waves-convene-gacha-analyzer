@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "Conversia a eșuat; datele nu au fost modificate. Verificați conexiunea și încercați din nou.",
+  "settingsDataLanguageUnifyPartialFailed": "Conturi a căror conversie a eșuat: {failed}. Datele lor nu au fost modificate. Verificați conexiunea și încercați din nou.",
   "settingsDataManagement": "Gestionarea datelor",
   "settingsGameDir": "Dosarul jocului",
   "@settingsGameDir": {
@@ -509,7 +510,7 @@
   },
   "contributorsTitle": "Contribuitori",
   "contributorsSubtitle": "Mulțumiri speciale următorilor parteneri care au contribuit la dezvoltarea acestui software!",
-  "contributorsProjectLeader": "Moderator de proiect",
+  "contributorsProjectLeader": "Coordonator de proiect",
   "contributorsTesters": "Testeri",
   "contributorsGithubContributors": "Contribuitori GitHub",
   "contributorsTranslationReviewer": "Corectori de traducere",
@@ -703,7 +704,7 @@
   "@confirmRefetchItemImagesTitle": {
     "description": "Title of the AlertDialog confirming the refetch action."
   },
-  "confirmRefetchItemImagesBody": "Se va șterge tot cache-ul local de imagini ale obiectelor și se vor descărca din nou pictogramele personajelor. Imaginile de detaliu se vor descărca la cerere data viitoare când deschideți detaliile obiectului. În funcție de numărul de obiecte, operațiunea poate consuma câteva minute și date mobile.",
+  "confirmRefetchItemImagesBody": "Se va șterge tot cache-ul local de imagini ale obiectelor și se vor descărca din nou pictogramele personajelor. Imaginile de detaliu se vor descărca la cerere data viitoare când deschideți detaliile obiectului. În funcție de numărul de obiecte, operațiunea poate dura câteva minute și poate consuma trafic de date.",
   "@confirmRefetchItemImagesBody": {
     "description": "Body of the AlertDialog confirming the refetch action; warns about traffic and time cost."
   },

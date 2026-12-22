@@ -266,7 +266,7 @@
       }
     }
   },
-  "progressDoneSummary": "Đã thêm {count} lịch sử mới",
+  "progressDoneSummary": "Đã thêm {count} bản ghi mới",
   "@progressDoneSummary": {
     "placeholders": {
       "count": {
@@ -380,6 +380,7 @@
     }
   },
   "settingsDataLanguageUnifyFailed": "Chuyển đổi thất bại, dữ liệu không thay đổi. Hãy kiểm tra kết nối và thử lại.",
+  "settingsDataLanguageUnifyPartialFailed": "{failed} tài khoản chuyển đổi thất bại, dữ liệu không thay đổi. Hãy kiểm tra kết nối và thử lại.",
   "settingsDataManagement": "Quản lý dữ liệu",
   "settingsGameDir": "Thư mục game",
   "@settingsGameDir": {
@@ -666,7 +667,7 @@
       }
     }
   },
-  "pagerJumpCurrent": "Đang ở trang {page} · {total} lịch sử",
+  "pagerJumpCurrent": "Đang ở trang {page} · {total} bản ghi",
   "@pagerJumpCurrent": {
     "placeholders": {
       "page": {
@@ -858,7 +859,7 @@
     }
   },
   "settingsImportConfirmTitle": "Xác nhận nhập",
-  "settingsImportConfirmIntro": "Sắp nhập {accounts} tài khoản (tổng cộng {records} lịch sử):",
+  "settingsImportConfirmIntro": "Sắp nhập {accounts} tài khoản (tổng cộng {records} bản ghi):",
   "@settingsImportConfirmIntro": {
     "placeholders": {
       "accounts": {
@@ -904,7 +905,7 @@
   "settingsImportSelectTitle": "Chọn tài khoản để nhập",
   "settingsImportMergeBadge": "Gộp",
   "accountsPickerSelectAll": "Chọn tất cả",
-  "accountRecordCount": "{n} lịch sử",
+  "accountRecordCount": "{n} bản ghi",
   "@accountRecordCount": {
     "placeholders": {
       "n": {
