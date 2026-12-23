@@ -427,7 +427,7 @@ encore API 回傳的圖片網址變成 `https://api-v2.encore.moe/api/resource/.
   - `build-windows`、`build-android`：都 `needs: prepare`，checkout `base_sha` 同時建置；Windows 只在 runner 上改 pubspec 的版本號，Android 用 `--build-name`／`--build-number`。產物存成 workflow artifact。
   - `publish`：`needs` 兩個 build，兩邊都成功才執行：把同樣的版本號改動 commit 到 `base_sha` 上推回 master、建 GitHub Release 草稿並附上安裝檔、上傳 AAB 到 Play。建置期間 master 被推了別的 commit 時推送會失敗（非 fast-forward），要重新 Run workflow；重跑 `publish` 時若上次已推好版本號 commit 就沿用。
   - **演進過程**：最早 `build-android` 以 `needs: build-windows` 等 Windows 推完版本號，第一次用 CI 發 rc.21 時 Windows 建置失敗，Android 整個被跳過。改成平行後，第二次 rc.21 變成 Android 已上傳 Play、Windows 卻失敗：Play 的版本代碼用掉了，GitHub 沒有對應版本，同一個 tag 也不能再重跑（版本代碼重複）。所以改成「建置」與「發佈」分開，任一邊建置失敗就什麼都不發佈，修好後按「Re-run failed jobs」只重跑失敗的那邊，`publish` 會接著跑。
-- Android job：缺任何一個金鑰或服務帳戶 secret 就失敗；建置後再用 `keytool -printcert -jarfile` 檢查 AAB，若是 debug 金鑰簽的就失敗。上傳用 `r0adkll/upload-google-play`，只上 internal 軌道、不填「新功能」。軌道參數要用 `tracks`（逗號分隔），`track` 已棄用，用了會出現警告。
+- Android job：缺任何一個金鑰或服務帳戶 secret 就失敗；建置後再用 `keytool -printcert -jarfile` 檢查 AAB，若是 debug 金鑰簽的就失敗。上傳用 `r0adkll/upload-google-play`，只上 internal 軌道；「新功能」有給 `play_notes_en`、`play_notes_zh` 時才填。軌道參數要用 `tracks`（逗號分隔），`track` 已棄用，用了會出現警告。
 - **從來沒推出過任何版本的 App，API 只能建立 draft 狀態的版本**（錯誤訊息「Only releases with status draft may be created on draft app」）。第一版本來就要在 Play Console 手動上傳，手動上傳後在 Console 推出（內部測試也算），之後 CI 就固定送 `completed`，不提供 draft 選項：內部測試只有測試名單看得到，直接推出才能在升級正式版前，用手機從 Play 收到經 Play 簽署的版本，先確認 Google 登入等依賴簽章的功能。
 - secrets 一覽與每次發版步驟見本機的 `private/play-store/README.md`。
 - **首次上架實際走過的流程與坑**（2026-11-09）：
