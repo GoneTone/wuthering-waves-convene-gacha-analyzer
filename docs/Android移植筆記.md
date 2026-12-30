@@ -765,6 +765,7 @@ encore API 回傳的圖片網址變成 `https://api-v2.encore.moe/api/resource/.
 - 處理：`android/app/proguard-rules.pro` 加 `-keep class * extends androidx.room.RoomDatabase { <init>(); }`（Flutter Gradle 外掛會自動套用這個檔）。確認方式：`build/app/outputs/mapping/release/seeds.txt` 有 `androidx.work.impl.WorkDatabase_Impl: WorkDatabase_Impl()`。對照表 `mapping.txt` 本來就不會列出沒改名的建構子，不能拿它判斷。
 - 官方文件：AdMob 的整合說明沒有提到。傳統版 SDK（`play-services-ads`，`google_mobile_ads` 9.2.0 用的就是它）到最新的 25.5.0（2026-09-17）都沒有修；新一代 SDK 1.6.0（2026-10-22）的更新說明才有「Updated consumer ProGuard rules to prevent a `java.lang.RuntimeException` crash in the `androidx.work.WorkManagerInitializer` class when R8 full mode is enabled」，就是這個問題。等 `google_mobile_ads` 改用已修正的 SDK 後，這條規則就多餘了，但留著沒有副作用。
 - 原神版加廣告時一樣會遇到，同一條規則直接照用。
+- **同類問題：`InputMerger` 的建構子也被移除**（2026-12-30 補）：WorkManager 自帶的規則 `-keep class * extends androidx.work.InputMerger` 一樣只保留類別。這個不會閃退：WorkManager 執行一次性工作前以反射建立 `OverwritingInputMerger`，建不出來就記錄錯誤、把工作標記為失敗，廣告 SDK 排的一次性背景工作會無聲失敗。處理：同一個檔再加 `-keep class * extends androidx.work.InputMerger { <init>(); }`。確認方式：`build/app/outputs/mapping/release/usage.txt`（R8 移除清單）的 `androidx.work.OverwritingInputMerger:` 與 `ArrayCreatingInputMerger:` 底下不再有 `public void <init>()`（`ArrayCreatingInputMerger` 仍會列出 `concatenateArrayAndNonArray`，正常）。
 
 **自動輪播會重複觸發回呼**
 - 橫幅預設會自動換廣告，原生 `AdListener` 每次都會再轉發 `onAdLoaded`／`onAdFailedToLoad`，外掛沒有只觸發一次的保護。把它們接成 `Completer` 時，第二次會丟 `Future already completed`；輪播失敗時若照範例 `ad.dispose()`，會釋放畫面上正在顯示的廣告。兩個回呼都要先檢查 `isCompleted`，載入後的釋放交給元件。
